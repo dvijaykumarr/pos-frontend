@@ -18,12 +18,14 @@ import { getUserProfile } from '../../../Redux Toolkit/features/user/userThunks'
 import { startShift } from '../../../Redux Toolkit/features/shiftReport/shiftReportThunks'
 import { ThemeToggle } from '../../../components/theme-toggle'
 import { forgotPassword } from '../../../Redux Toolkit/features/auth/authThunk'
+import { shouldRemember } from '@/utils/authStorage'
 
 const Login = () => {
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [showForgotPassword, setShowForgotPassword] = useState(false)
   const [emailSent, setEmailSent] = useState(false)
+  const [rememberMe, setRememberMe] = useState(() => shouldRemember())
   
   const [formData, setFormData] = useState({
     email: '',
@@ -49,7 +51,7 @@ const Login = () => {
     e.preventDefault()
     setIsLoading(true)
     try {
-      const resultAction = await dispatch(login(formData))
+      const resultAction = await dispatch(login({ ...formData, remember: rememberMe }))
       if (login.fulfilled.match(resultAction)) {
         toast({
           title: "Success",
@@ -98,31 +100,26 @@ const Login = () => {
 
     try {
       const resultAction = await dispatch(forgotPassword(forgotEmail))
-       if (forgotPassword.fulfilled.match(resultAction)) {
+      if (forgotPassword.fulfilled.match(resultAction)) {
+        setEmailSent(true)
         toast({
           title: "Success",
           description: "Password reset email sent!",
         })
-      }else{
-        console.log("error", error)
+      } else {
         toast({
-        title: "Error",
-        description: error || 'Failed to send reset email',
-        variant: "destructive",
-      })
+          title: "Error",
+          description: resultAction.payload || 'Failed to send reset email',
+          variant: "destructive",
+        })
       }
-    } catch (error) {
-      console.log("error", error)
+    } catch (err) {
       toast({
         title: "Error",
-        description: error || 'Failed to send reset email',
+        description: err?.message || 'Failed to send reset email',
         variant: "destructive",
       })
-      return
     }
-
-    
-    
   }
 
   const resetForgotPassword = () => {
@@ -225,6 +222,8 @@ const Login = () => {
                     id="remember-me"
                     name="remember-me"
                     type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
                     className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
                   />
                   <label htmlFor="remember-me" className="ml-2 block text-sm text-foreground">

@@ -26,6 +26,7 @@ import {
   Save,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
+import { getToken } from "@/utils/authStorage";
 import { useEffect, useState } from "react";
 import { getBranchById } from "@/Redux Toolkit/features/branch/branchThunks";
 import BranchInfo from "./BranchInfo";
@@ -46,11 +47,12 @@ const Settings = () => {
   // });
 
   useEffect(() => {
-    if (userProfile?.branchId && localStorage.getItem("jwt")) {
+    const jwt = getToken();
+    if (userProfile?.branchId && jwt) {
       dispatch(
         getBranchById({
           id: userProfile.branchId,
-          jwt: localStorage.getItem("jwt"),
+          jwt,
         })
       );
     }

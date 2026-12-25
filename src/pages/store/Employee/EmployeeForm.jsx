@@ -13,6 +13,7 @@ import {
   SelectItem,
 } from "@/components/ui/select";
 import { Label } from "@/components/ui/label";
+import { getToken } from "@/utils/authStorage";
 
   const getValidationSchema = (isEditing) =>
     Yup.object({
@@ -39,27 +40,43 @@ import { Label } from "@/components/ui/label";
 
 const EmployeeForm = ({ initialData, onSubmit, roles }) => {
   const dispatch = useDispatch();
-  const { branches } = useSelector((state) => state.branch);
+  const { branches, branch } = useSelector((state) => state.branch);
   const { store } = useSelector((state) => state.store);
+  const { userProfile } = useSelector((state) => state.user);
   const isEditing = Boolean(initialData?.id);
+  const isStoreLevelUser =
+    userProfile?.role === "ROLE_STORE_ADMIN" ||
+    userProfile?.role === "ROLE_STORE_MANAGER";
+  const branchOptions = isStoreLevelUser
+    ? branches
+    : branch
+    ? [branch]
+    : userProfile?.branchId
+    ? [{ id: userProfile.branchId, name: userProfile.branchName || `Branch #${userProfile.branchId}` }]
+    : [];
 
   useEffect(() => {
-    if (store?.id) {
+    const jwt = getToken();
+    if (isStoreLevelUser && store?.id && jwt) {
       dispatch(
         getAllBranchesByStore({
           storeId: store.id,
-          jwt: localStorage.getItem("jwt"),
+          jwt,
         })
       );
     }
-  }, [dispatch, store?.id]);
+  }, [dispatch, isStoreLevelUser, store?.id]);
 
   const formik = useFormik({
     initialValues: initialData
       ? {
           ...initialData,
           password: initialData.password || "",
-          branchId: initialData.branchId ? String(initialData.branchId) : "",
+          branchId: initialData.branchId
+            ? String(initialData.branchId)
+            : !isStoreLevelUser && (branch?.id || userProfile?.branchId)
+            ? String(branch?.id || userProfile?.branchId)
+            : "",
         }
       : {
           fullName: "",
@@ -67,7 +84,9 @@ const EmployeeForm = ({ initialData, onSubmit, roles }) => {
           password: "",
           phone: "",
           role: "",
-          branchId: "",
+          branchId: !isStoreLevelUser && (branch?.id || userProfile?.branchId)
+            ? String(branch?.id || userProfile?.branchId)
+            : "",
         },
     validationSchema: getValidationSchema(isEditing),
     onSubmit: (values) => {
@@ -197,9 +216,9 @@ const EmployeeForm = ({ initialData, onSubmit, roles }) => {
                 <SelectValue placeholder="Select branch" />
               </SelectTrigger>
               <SelectContent>
-                {branches.map((branch) => (
-                  <SelectItem key={branch.id} value={String(branch.id)}>
-                    {branch.name}
+                {branchOptions.map((b) => (
+                  <SelectItem key={b.id} value={String(b.id)}>
+                    {b.name}
                   </SelectItem>
                 ))}
               </SelectContent>

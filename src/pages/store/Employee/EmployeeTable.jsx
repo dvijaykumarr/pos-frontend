@@ -2,9 +2,8 @@ import React from "react";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Edit, Trash2, Mail, Phone, MapPin } from "lucide-react";
-import { toast } from "sonner";
 
-const EmployeeTable = ({ employees, onEdit, onDelete }) => {
+const EmployeeTable = ({ employees, onEdit, onDelete, canDelete = true }) => {
   if (!employees || employees.length === 0) {
     return <div className="text-center py-8 text-gray-500">No employees found.</div>;
   }
@@ -54,17 +53,16 @@ const EmployeeTable = ({ employees, onEdit, onDelete }) => {
                 >
                   <Edit className="h-4 w-4" />
                 </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    onDelete(employee.id);
-                    toast.success("Employee deleted successfully!");
-                  }}
-                  className="text-red-600 hover:text-red-800"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {canDelete && onDelete && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => onDelete(employee.id)}
+                    className="text-red-600 hover:text-red-800"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                )}
               </TableCell>
             </TableRow>
           ))}

@@ -63,12 +63,20 @@ const OrderItemTable = ({ selectedOrder }) => {
             </TableCell>
             <TableCell className="text-center">{item.quantity}</TableCell>
             <TableCell className="text-right">
-              ₹{item.product?.sellingPrice?.toFixed(2) || "0.00"}
+              ₹
+              {Number(
+                item.product?.sellingPrice ??
+                  (item.quantity > 0 && item.price != null
+                    ? Number(item.price) / Number(item.quantity)
+                    : 0)
+              ).toFixed(2)}
             </TableCell>
             <TableCell className="text-right">
               ₹
-              {(item.product?.sellingPrice * item.quantity)?.toFixed(2) ||
-                "0.00"}
+              {Number(
+                item.price ??
+                  Number(item.product?.sellingPrice || 0) * Number(item.quantity || 0)
+              ).toFixed(2)}
             </TableCell>
           </TableRow>
         ))}

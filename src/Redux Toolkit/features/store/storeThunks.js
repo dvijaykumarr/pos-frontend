@@ -1,9 +1,11 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/utils/api";
+import { getToken } from "@/utils/authStorage";
+import { getErrorMessage } from "@/api/errors";
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem('jwt');
+  const token = getToken();
   if (!token) {
     throw new Error('No JWT token found');
   }
@@ -46,7 +48,7 @@ export const createStore = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to create store"
+        getErrorMessage(err, "Failed to create store")
       );
     }
   }
@@ -79,7 +81,7 @@ export const getStoreById = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Store not found"
+        getErrorMessage(err, "Store not found")
       );
     }
   }
@@ -111,7 +113,7 @@ export const getAllStores = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch stores"
+        getErrorMessage(err, "Failed to fetch stores")
       );
     }
   }
@@ -145,7 +147,7 @@ export const updateStore = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to update store"
+        getErrorMessage(err, "Failed to update store")
       );
     }
   }
@@ -161,7 +163,7 @@ export const deleteStore = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to delete store"
+        getErrorMessage(err, "Failed to delete store")
       );
     }
   }
@@ -193,7 +195,7 @@ export const getStoreByAdmin = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Not authorized"
+        getErrorMessage(err, "Not authorized")
       );
     }
   }
@@ -225,7 +227,7 @@ export const getStoreByEmployee = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Not authorized"
+        getErrorMessage(err, "Not authorized")
       );
     }
   }
@@ -241,7 +243,7 @@ export const getStoreEmployees = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to get employees"
+        getErrorMessage(err, "Failed to get employees")
       );
     }
   }
@@ -259,7 +261,7 @@ export const addEmployee = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to add employee"
+        getErrorMessage(err, "Failed to add employee")
       );
     }
   }
@@ -279,7 +281,7 @@ export const moderateStore = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || 'Failed to moderate store'
+        getErrorMessage(err, 'Failed to moderate store')
       );
     }
   }

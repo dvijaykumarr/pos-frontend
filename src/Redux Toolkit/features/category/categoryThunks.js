@@ -1,5 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
+import { getErrorMessage } from '@/api/errors';
 
 // 🔹 Create category
 export const createCategory = createAsyncThunk('category/create', async ({ dto, token }, { rejectWithValue }) => {
@@ -9,7 +10,7 @@ export const createCategory = createAsyncThunk('category/create', async ({ dto, 
     });
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.message || 'Failed to create category');
+    return rejectWithValue(getErrorMessage(err, 'Failed to create category'));
   }
 });
 
@@ -21,7 +22,7 @@ export const getCategoriesByStore = createAsyncThunk('category/getByStore', asyn
     });
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.message || 'Failed to fetch categories');
+    return rejectWithValue(getErrorMessage(err, 'Failed to fetch categories'));
   }
 });
 
@@ -33,7 +34,7 @@ export const updateCategory = createAsyncThunk('category/update', async ({ id, d
     });
     return res.data;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.message || 'Failed to update category');
+    return rejectWithValue(getErrorMessage(err, 'Failed to update category'));
   }
 });
 
@@ -45,6 +46,6 @@ export const deleteCategory = createAsyncThunk('category/delete', async ({ id, t
     });
     return id;
   } catch (err) {
-    return rejectWithValue(err.response?.data?.message || 'Failed to delete category');
+    return rejectWithValue(getErrorMessage(err, 'Failed to delete category'));
   }
 });

@@ -1,5 +1,6 @@
 import React from "react";
 import { Routes, Route } from "react-router";
+import PageNotFound from "../pages/common/PageNotFound";
 
 // Import Branch Manager Dashboard Layout
 import BranchManagerDashboard from "../pages/Branch Manager/Dashboard/BranchManagerDashboard";
@@ -33,6 +34,7 @@ const BranchManagerRoutes = () => {
         <Route path="reports" element={<Reports />} />
         <Route path="settings" element={<Settings />} />
       </Route>
+      <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
 };

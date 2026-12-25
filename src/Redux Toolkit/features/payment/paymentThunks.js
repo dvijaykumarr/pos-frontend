@@ -1,25 +1,27 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "../../../utils/api";
+import { getToken } from "@/utils/authStorage";
+import { getErrorMessage } from "@/api/errors";
 
 export const createPaymentLinkThunk = createAsyncThunk(
   "payment/createPaymentLink",
   async ({ planId, paymentMethod }, { rejectWithValue }) => {
     try {
+      const token = getToken();
       const response = await api.post(
-        `/api/payments/create?planId=${planId}&paymentMethod=${paymentMethod}`,{},
+        `/api/payments/create?planId=${planId}&paymentMethod=${paymentMethod}`,
+        {},
         {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("jwt")}`,
+            Authorization: `Bearer ${token}`,
           },
         }
       );
 
       window.open(response.data.payment_link_url, "_blank");
-      console.log("Payment link created:", response.data);
       return response.data;
     } catch (error) {
-      console.log("Error creating payment link:", error);
-      return rejectWithValue(error.response?.data || error.message);
+      return rejectWithValue(getErrorMessage(error, "Failed to create payment link"));
     }
   }
 );
@@ -33,7 +35,7 @@ export const proceedPaymentThunk = createAsyncThunk(
       );
       return response.data;
     } catch (error) {
-      return rejectWithValue(error.response?.data || error.message);
+      return rejectWithValue(getErrorMessage(error, "Failed to proceed payment"));
     }
   }
 );

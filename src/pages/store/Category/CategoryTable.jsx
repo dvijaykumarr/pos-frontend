@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Edit, Trash2, Tag, Layers } from "lucide-react";
 import { useDispatch } from 'react-redux';
 import { deleteCategory } from '@/Redux Toolkit/features/category/categoryThunks';
+import { getToken } from '@/utils/authStorage';
 import { toast } from '@/components/ui/use-toast';
 
 const CategoryTable = ({ categories, loading, onEdit }) => {
@@ -11,7 +12,7 @@ const CategoryTable = ({ categories, loading, onEdit }) => {
 
   const handleDeleteCategory = async (id) => {
     try {
-      const token = localStorage.getItem("jwt");
+      const token = getToken();
       await dispatch(deleteCategory({ id, token })).unwrap();
       toast({ title: "Success", description: "Category deleted successfully" });
     } catch (err) {

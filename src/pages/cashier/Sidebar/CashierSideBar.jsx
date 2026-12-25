@@ -6,6 +6,7 @@ import { Button } from "../../../components/ui/button";
 import { LogOutIcon } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { logout } from "../../../Redux Toolkit/features/user/userThunks";
+import { endShift } from "../../../Redux Toolkit/features/shiftReport/shiftReportThunks";
 import { ThemeToggle } from "../../../components/theme-toggle";
 import BranchInfo from "./BranchInfo";
 import { getToken } from "@/utils/authStorage";
@@ -29,9 +30,15 @@ const CashierSideBar = ({ navItems, onClose }) => {
     }
   }, [dispatch, userProfile]);
 
-  const handleLogout = () => {
-    dispatch(logout())
-    navigate("/") 
+  const handleLogout = async () => {
+    try {
+      await dispatch(endShift()).unwrap();
+    } catch {
+      // Shift may already be closed
+    } finally {
+      dispatch(logout());
+      navigate("/");
+    }
   };
 
   return (

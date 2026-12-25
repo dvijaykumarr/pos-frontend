@@ -3,13 +3,14 @@ import { useDispatch } from "react-redux";
 import { useEffect } from "react";
 import SuperAdminSidebar from "./components/SuperAdminSidebar";
 import SuperAdminTopbar from "./components/SuperAdminTopbar";
+import { getToken } from "@/utils/authStorage";
 
 export default function SuperAdminDashboard({ children }) {
   const dispatch = useDispatch();
   
   useEffect(() => {
     // Initialize SuperAdmin data if needed
-    if (localStorage.getItem("jwt")) {
+    if (getToken()) {
       // Dispatch any initial SuperAdmin data fetching
     }
   }, []);

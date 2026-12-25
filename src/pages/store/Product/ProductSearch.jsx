@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Search, X } from "lucide-react";
 import { searchProducts } from "@/Redux Toolkit/features/product/productThunks";
+import { getToken } from "@/utils/authStorage";
 import { useSelector } from "react-redux";
 
 const ProductSearch = ({ onSearch }) => {
@@ -18,7 +19,7 @@ const ProductSearch = ({ onSearch }) => {
 
     setIsSearching(true);
     try {
-      const token = localStorage.getItem("jwt");
+      const token = getToken();
       const results = await dispatch(
         searchProducts({ query: searchQuery, storeId: store.id, token })
       ).unwrap();

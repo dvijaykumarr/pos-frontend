@@ -1,9 +1,11 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
+import { getToken } from '@/utils/authStorage';
+import { getErrorMessage } from '@/api/errors';
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem('jwt');
+  const token = getToken();
   if (!token) {
     throw new Error('No JWT token found');
   }
@@ -45,7 +47,7 @@ export const createCustomer = createAsyncThunk(
         requestData: customer
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to create customer');
+      return rejectWithValue(getErrorMessage(err, 'Failed to create customer'));
     }
   }
 );
@@ -77,7 +79,7 @@ export const updateCustomer = createAsyncThunk(
         requestData: customer
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to update customer');
+      return rejectWithValue(getErrorMessage(err, 'Failed to update customer'));
     }
   }
 );
@@ -103,7 +105,7 @@ export const deleteCustomer = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to delete customer');
+      return rejectWithValue(getErrorMessage(err, 'Failed to delete customer'));
     }
   }
 );
@@ -129,7 +131,7 @@ export const getCustomerById = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Customer not found');
+      return rejectWithValue(getErrorMessage(err, 'Customer not found'));
     }
   }
 );
@@ -157,7 +159,7 @@ export const getAllCustomers = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch customers');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch customers'));
     }
   }
 );
@@ -174,7 +176,7 @@ export const searchCustomers = createAsyncThunk(
       });
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to search customers');
+      return rejectWithValue(getErrorMessage(err, 'Failed to search customers'));
     }
   }
 ); 

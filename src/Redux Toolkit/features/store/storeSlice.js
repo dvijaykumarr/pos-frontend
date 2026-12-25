@@ -56,11 +56,27 @@ const storeSlice = createSlice({
       .addCase(deleteStore.fulfilled, (state) => {
         state.store = null;
       })
+      .addCase(getStoreByAdmin.pending, (state) => {
+        state.loading = true;
+      })
       .addCase(getStoreByAdmin.fulfilled, (state, action) => {
+        state.loading = false;
         state.store = action.payload;
       })
+      .addCase(getStoreByAdmin.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      .addCase(getStoreByEmployee.pending, (state) => {
+        state.loading = true;
+      })
       .addCase(getStoreByEmployee.fulfilled, (state, action) => {
+        state.loading = false;
         state.store = action.payload;
+      })
+      .addCase(getStoreByEmployee.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       })
       .addCase(getStoreEmployees.fulfilled, (state, action) => {
         state.employees = action.payload;

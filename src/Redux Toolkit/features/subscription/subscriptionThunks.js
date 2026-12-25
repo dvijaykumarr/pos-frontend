@@ -1,9 +1,11 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
+import { getToken } from '@/utils/authStorage';
+import { getErrorMessage } from '@/api/errors';
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem('jwt');
+  const token = getToken();
   if (!token) {
     throw new Error('No JWT token found');
   }
@@ -36,7 +38,7 @@ export const subscribeToPlan = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to subscribe to plan:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to subscribe to plan');
+      return rejectWithValue(getErrorMessage(err, 'Failed to subscribe to plan'));
     }
   }
 );
@@ -58,7 +60,7 @@ export const upgradeSubscription = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to upgrade subscription:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to upgrade subscription');
+      return rejectWithValue(getErrorMessage(err, 'Failed to upgrade subscription'));
     }
   }
 );
@@ -74,7 +76,7 @@ export const activateSubscription = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to activate subscription:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to activate subscription');
+      return rejectWithValue(getErrorMessage(err, 'Failed to activate subscription'));
     }
   }
 );
@@ -90,7 +92,7 @@ export const cancelSubscription = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to cancel subscription:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to cancel subscription');
+      return rejectWithValue(getErrorMessage(err, 'Failed to cancel subscription'));
     }
   }
 );
@@ -106,7 +108,7 @@ export const updatePaymentStatus = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to update payment status:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to update payment status');
+      return rejectWithValue(getErrorMessage(err, 'Failed to update payment status'));
     }
   }
 );
@@ -124,7 +126,7 @@ export const getStoreSubscriptions = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch store subscriptions:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch store subscriptions');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch store subscriptions'));
     }
   }
 );
@@ -142,7 +144,7 @@ export const getAllSubscriptions = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch all subscriptions:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch all subscriptions');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch all subscriptions'));
     }
   }
 );
@@ -158,7 +160,7 @@ export const getExpiringSubscriptions = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch expiring subscriptions:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch expiring subscriptions');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch expiring subscriptions'));
     }
   }
 );
@@ -174,7 +176,7 @@ export const countSubscriptionsByStatus = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to count subscriptions:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to count subscriptions');
+      return rejectWithValue(getErrorMessage(err, 'Failed to count subscriptions'));
     }
   }
 ); 

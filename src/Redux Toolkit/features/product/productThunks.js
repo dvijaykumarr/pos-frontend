@@ -1,9 +1,11 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/utils/api";
+import { getToken } from "@/utils/authStorage";
+import { getErrorMessage } from "@/api/errors";
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem('jwt');
+  const token = getToken();
   if (!token) {
     throw new Error('No JWT token found');
   }
@@ -41,7 +43,7 @@ export const createProduct = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to create product"
+        getErrorMessage(err, "Failed to create product")
       );
     }
   }
@@ -57,7 +59,7 @@ export const getProductById = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Product not found"
+        getErrorMessage(err, "Product not found")
       );
     }
   }
@@ -91,7 +93,7 @@ export const updateProduct = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to update product"
+        getErrorMessage(err, "Failed to update product")
       );
     }
   }
@@ -119,7 +121,7 @@ export const deleteProduct = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to delete product"
+        getErrorMessage(err, "Failed to delete product")
       );
     }
   }
@@ -156,7 +158,7 @@ export const getProductsByStore = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch products"
+        getErrorMessage(err, "Failed to fetch products")
       );
     }
   }
@@ -175,7 +177,7 @@ export const searchProducts = createAsyncThunk(
       });
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || "Search failed");
+      return rejectWithValue(getErrorMessage(err, "Search failed"));
     }
   }
 );

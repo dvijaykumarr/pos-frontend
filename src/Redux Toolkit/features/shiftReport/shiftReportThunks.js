@@ -1,9 +1,11 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
+import { getToken } from '@/utils/authStorage';
+import { getErrorMessage } from '@/api/errors';
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem('jwt');
+  const token = getToken();
   if (!token) {
     throw new Error('No JWT token found');
   }
@@ -28,7 +30,7 @@ export const startShift = createAsyncThunk(
       const res = await api.post('/api/shift-reports/start', {}, { headers });
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to start shift');
+      return rejectWithValue(getErrorMessage(err, 'Failed to start shift'));
     }
   }
 );
@@ -59,7 +61,7 @@ export const endShift = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to end shift');
+      return rejectWithValue(getErrorMessage(err, 'Failed to end shift'));
     }
   }
 );
@@ -94,7 +96,7 @@ export const getCurrentShiftProgress = createAsyncThunk(
         data:err
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch current shift progress');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch current shift progress'));
     }
   }
 );
@@ -127,7 +129,7 @@ export const getShiftReportByDate = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch shift report by date');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch shift report by date'));
     }
   }
 );
@@ -162,7 +164,7 @@ export const getShiftsByCashier = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch shifts by cashier');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch shifts by cashier'));
     }
   }
 );
@@ -199,7 +201,7 @@ export const getShiftsByBranch = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch shifts by branch');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch shifts by branch'));
     }
   }
 );
@@ -235,7 +237,7 @@ export const getAllShifts = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch all shifts');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch all shifts'));
     }
   }
 );
@@ -269,7 +271,7 @@ export const getShiftById = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Shift not found');
+      return rejectWithValue(getErrorMessage(err, 'Shift not found'));
     }
   }
 );
@@ -295,7 +297,7 @@ export const deleteShift = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to delete shift');
+      return rejectWithValue(getErrorMessage(err, 'Failed to delete shift'));
     }
   }
 ); 

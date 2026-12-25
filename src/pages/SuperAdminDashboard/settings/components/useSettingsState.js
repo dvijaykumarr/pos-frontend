@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useToast } from "@/components/ui/use-toast";
 import { getUserProfile } from "@/Redux Toolkit/features/user/userThunks";
+import { getToken } from "@/utils/authStorage";
 
 export const useSettingsState = () => {
   const dispatch = useDispatch();
@@ -15,7 +16,7 @@ export const useSettingsState = () => {
   });
 
   useEffect(() => {
-    const token = localStorage.getItem("jwt");
+    const token = getToken();
     if (token) {
       dispatch(getUserProfile(token));
     }

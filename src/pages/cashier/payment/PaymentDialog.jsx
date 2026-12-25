@@ -14,6 +14,7 @@ import { CheckCircle2, AlertCircle } from "lucide-react";
 import { useSelector } from "react-redux";
 import {
   selectCartItems,
+  selectDiscount,
   selectNote,
   selectPaymentMethod,
   selectSelectedCustomer,
@@ -41,6 +42,7 @@ const PaymentDialog = ({
   const dispatch = useDispatch();
 
   const selectedCustomer = useSelector(selectSelectedCustomer);
+  const discount = useSelector(selectDiscount);
   const total = useSelector(selectTotal);
   const note = useSelector(selectNote);
 
@@ -146,6 +148,13 @@ const PaymentDialog = ({
             total: Number((unitPrice * item.quantity).toFixed(2)),
           };
         }),
+        discountType:
+          Number(discount?.value || 0) > 0
+            ? discount?.type === "percentage"
+              ? "PERCENTAGE"
+              : "FIXED"
+            : null,
+        discountValue: Number(discount?.value || 0),
         paymentType: normalizedMethod,
         note: `${note || ""}${refSuffix}`.trim(),
       };

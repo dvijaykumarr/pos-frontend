@@ -19,6 +19,7 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import BranchTable from "./BranchTable";
 import BranchForm from "./BranchForm";
+import { getToken } from "@/utils/authStorage";
 
 export default function Branches() {
   const dispatch = useDispatch();
@@ -34,11 +35,12 @@ export default function Branches() {
 
   // Fetch branches when component mounts
   useEffect(() => {
-    if (store?.id) {
+    const jwt = getToken();
+    if (store?.id && jwt) {
       dispatch(
         getAllBranchesByStore({
           storeId: store.id,
-          jwt: localStorage.getItem("jwt"),
+          jwt,
         })
       );
     }

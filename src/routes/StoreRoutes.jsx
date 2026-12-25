@@ -20,6 +20,7 @@ import Stores from "../pages/store/storeInformation/Stores";
 import PricingSection from "../pages/common/Landing/PricingSection";
 import Upgrade from "../pages/store/upgrade/Upgrade";
 import Alerts from "../pages/store/Alerts/Alerts";
+import PageNotFound from "../pages/common/PageNotFound";
 
 const StoreRoutes = () => {
   const { userProfile } = useSelector((state) => state.user);
@@ -50,6 +51,7 @@ const StoreRoutes = () => {
         <Route path="alerts" element={<Alerts />} />
         {/* Add more store-specific routes here as needed */}
       </Route>
+      <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
 };

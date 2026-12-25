@@ -61,7 +61,7 @@ export const getOrderById = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Order not found');
+      return rejectWithValue(getErrorMessage(err, 'Order not found'));
     }
   }
 );
@@ -84,7 +84,7 @@ export const getOrdersByBranch = createAsyncThunk(
       });
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch orders');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch orders'));
     }
   }
 );
@@ -119,7 +119,7 @@ export const getOrdersByCashier = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch orders');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch orders'));
     }
   }
 );
@@ -155,7 +155,7 @@ export const getTodayOrdersByBranch = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch today\'s orders');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch today\'s orders'));
     }
   }
 );
@@ -181,7 +181,7 @@ export const deleteOrder = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to delete order');
+      return rejectWithValue(getErrorMessage(err, 'Failed to delete order'));
     }
   }
 );
@@ -220,7 +220,7 @@ export const getOrdersByCustomer = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch customer orders');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch customer orders'));
     }
   }
 );
@@ -246,7 +246,7 @@ export const getRecentOrdersByBranch = createAsyncThunk(
         status: err.response?.status,
         statusText: err.response?.statusText
       });
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch recent orders');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch recent orders'));
     }
   }
 );

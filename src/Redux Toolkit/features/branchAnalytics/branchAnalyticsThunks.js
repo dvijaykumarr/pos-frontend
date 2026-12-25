@@ -1,9 +1,11 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
+import { getToken } from '@/utils/authStorage';
+import { getErrorMessage } from '@/api/errors';
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem('jwt');
+  const token = getToken();
   if (!token) {
     throw new Error('No JWT token found');
   }
@@ -30,7 +32,7 @@ export const getDailySalesChart = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch daily sales chart:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch daily sales chart');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch daily sales chart'));
     }
   }
 );
@@ -46,7 +48,7 @@ export const getTopProductsByQuantity = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch top products:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch top products');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch top products'));
     }
   }
 );
@@ -62,7 +64,7 @@ export const getTopCashiersByRevenue = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch top cashiers:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch top cashiers');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch top cashiers'));
     }
   }
 );
@@ -78,7 +80,7 @@ export const getCategoryWiseSalesBreakdown = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch category-wise sales breakdown:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch category-wise sales breakdown');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch category-wise sales breakdown'));
     }
   }
 );
@@ -94,7 +96,7 @@ export const getTodayOverview = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch today overview:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch today overview');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch today overview'));
     }
   }
 );
@@ -110,7 +112,7 @@ export const getPaymentBreakdown = createAsyncThunk(
       return res.data;
     } catch (err) {
       console.error('❌ Failed to fetch payment breakdown:', err.response?.data || err.message);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch payment breakdown');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch payment breakdown'));
     }
   }
 ); 

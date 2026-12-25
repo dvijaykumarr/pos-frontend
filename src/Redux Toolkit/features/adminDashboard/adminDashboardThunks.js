@@ -1,9 +1,11 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
+import { getToken } from '@/utils/authStorage';
+import { getErrorMessage } from '@/api/errors';
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem('jwt');
+  const token = getToken();
   if (!token) {
     throw new Error('No JWT token found');
   }
@@ -45,7 +47,7 @@ export const getDashboardSummary = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch dashboard summary');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch dashboard summary'));
     }
   }
 );
@@ -77,7 +79,7 @@ export const getStoreRegistrationStats = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch store registration stats');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch store registration stats'));
     }
   }
 );
@@ -108,7 +110,7 @@ export const getStoreStatusDistribution = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch store status distribution');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch store status distribution'));
     }
   }
 ); 

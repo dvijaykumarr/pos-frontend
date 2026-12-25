@@ -143,14 +143,13 @@ export const selectTax = (state) => {
 
 export const selectDiscountAmount = (state) => {
   const subtotal = selectSubtotal(state);
-  const tax = selectTax(state);
   const discount = state.cart.discount;
   const rawDiscount =
     discount.type === "percentage"
       ? subtotal * ((discount.value || 0) / 100)
       : discount.value || 0;
 
-  return Math.max(0, Math.min(rawDiscount, subtotal + tax));
+  return Math.max(0, Math.min(rawDiscount, subtotal));
 };
 
 export const selectTotal = (state) => {

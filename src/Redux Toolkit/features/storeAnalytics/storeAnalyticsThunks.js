@@ -1,9 +1,11 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/utils/api";
+import { getToken } from "@/utils/authStorage";
+import { getErrorMessage } from "@/api/errors";
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem('jwt');
+  const token = getToken();
   if (!token) {
     throw new Error('No JWT token found');
   }
@@ -44,7 +46,7 @@ export const getStoreOverview = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch store overview"
+        getErrorMessage(err, "Failed to fetch store overview")
       );
     }
   }
@@ -77,7 +79,7 @@ export const getSalesTrends = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch sales trends"
+        getErrorMessage(err, "Failed to fetch sales trends")
       );
     }
   }
@@ -109,7 +111,7 @@ export const getMonthlySales = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch monthly sales"
+        getErrorMessage(err, "Failed to fetch monthly sales")
       );
     }
   }
@@ -141,7 +143,7 @@ export const getDailySales = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch daily sales"
+        getErrorMessage(err, "Failed to fetch daily sales")
       );
     }
   }
@@ -173,7 +175,7 @@ export const getSalesByCategory = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch sales by category"
+        getErrorMessage(err, "Failed to fetch sales by category")
       );
     }
   }
@@ -205,7 +207,7 @@ export const getSalesByPaymentMethod = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch sales by payment method"
+        getErrorMessage(err, "Failed to fetch sales by payment method")
       );
     }
   }
@@ -237,7 +239,7 @@ export const getSalesByBranch = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch sales by branch"
+        getErrorMessage(err, "Failed to fetch sales by branch")
       );
     }
   }
@@ -269,7 +271,7 @@ export const getPaymentBreakdown = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch payment breakdown"
+        getErrorMessage(err, "Failed to fetch payment breakdown")
       );
     }
   }
@@ -300,7 +302,7 @@ export const getBranchPerformance = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch branch performance"
+        getErrorMessage(err, "Failed to fetch branch performance")
       );
     }
   }
@@ -331,7 +333,7 @@ export const getStoreAlerts = createAsyncThunk(
       });
       
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch store alerts"
+        getErrorMessage(err, "Failed to fetch store alerts")
       );
     }
   }

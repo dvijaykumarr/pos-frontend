@@ -33,11 +33,19 @@ export const handlePrintOrderInvoice = (order, options = {}) => {
   const email = branchInfo.email || store?.contact?.email || "";
 
   const items = Array.isArray(order.items) ? order.items : [];
-  const itemsSubtotal = items.reduce((sum, item) => {
-    const unit = Number(item.product?.sellingPrice ?? item.price ?? 0);
-    const qty = Number(item.quantity || 0);
-    return sum + unit * qty;
+  const computedSubtotal = items.reduce((sum, item) => {
+    const line =
+      item.price != null
+        ? Number(item.price)
+        : Number(item.product?.sellingPrice ?? 0) * Number(item.quantity || 0);
+    return sum + line;
   }, 0);
+  const itemsSubtotal = Number(order.subtotal ?? computedSubtotal);
+  const discountAmount = Number(order.discountAmount ?? 0);
+  const taxRate = Number(order.taxRate ?? 18);
+  const taxAmount = Number(order.taxAmount ?? 0);
+  const hasExplicitBreakdown =
+    order.subtotal != null || order.taxAmount != null || order.discountAmount != null;
   const grandTotal = Number(order.totalAmount ?? itemsSubtotal);
   const adjustment = grandTotal - itemsSubtotal;
 
@@ -245,11 +253,28 @@ export const handlePrintOrderInvoice = (order, options = {}) => {
     <div class="totals-wrap">
       <div class="totals">
         <div class="total-row">
-          <span>Items Subtotal</span>
+          <span>Subtotal</span>
           <span>${formatCurrency(itemsSubtotal)}</span>
         </div>
         ${
-          Math.abs(adjustment) > 0.01
+          hasExplicitBreakdown
+            ? `${
+                discountAmount > 0
+                  ? `<div class="total-row">
+                       <span>Discount${
+                         order.discountType === "PERCENTAGE" && order.discountValue
+                           ? ` (${escapeHtml(order.discountValue)}%)`
+                           : ""
+                       }</span>
+                       <span>-${formatCurrency(discountAmount)}</span>
+                     </div>`
+                  : ""
+              }
+              <div class="total-row">
+                <span>Tax (${escapeHtml(taxRate)}% GST)</span>
+                <span>${formatCurrency(taxAmount)}</span>
+              </div>`
+            : Math.abs(adjustment) > 0.01
             ? `<div class="total-row">
                  <span>Tax &amp; Discount Adjustment</span>
                  <span>${adjustment >= 0 ? "+" : "-"}${formatCurrency(Math.abs(adjustment))}</span>
@@ -260,6 +285,13 @@ export const handlePrintOrderInvoice = (order, options = {}) => {
           <span>Grand Total</span>
           <span>${formatCurrency(grandTotal)}</span>
         </div>
+        ${
+          order.note
+            ? `<div class="muted" style="margin-top:8px; padding-top:8px; border-top:1px dashed #d1d5db;">
+                 <strong>Note:</strong> ${escapeHtml(order.note)}
+               </div>`
+            : ""
+        }
       </div>
     </div>
 

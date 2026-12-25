@@ -17,8 +17,9 @@ import { getToken } from "./utils/authStorage";
 
 const App = () => {
   const dispatch = useDispatch();
-  const { userProfile } = useSelector((state) => state.user);
-  const { store } = useSelector((state) => state.store);
+  const { userProfile, loading: userLoading } = useSelector((state) => state.user);
+  const { store, loading: storeLoading, error: storeError } = useSelector((state) => state.store);
+  const hasToken = Boolean(getToken());
 
   useEffect(() => {
     const jwt = getToken();
@@ -38,6 +39,14 @@ const App = () => {
   let content;
 
   // console.log("state ", user)
+
+  if (hasToken && userLoading && !userProfile) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+      </div>
+    );
+  }
 
   if (userProfile && userProfile.role) {
     // User is logged in
@@ -67,7 +76,13 @@ const App = () => {
       userProfile.role === "ROLE_STORE_ADMIN" ||
       userProfile.role === "ROLE_STORE_MANAGER"
     ) {
-      // console.log("get inside", store);
+      if (!store && (storeLoading || (!storeError && userProfile?.role))) {
+        return (
+          <div className="min-h-screen flex items-center justify-center">
+            <div className="h-10 w-10 rounded-full border-4 border-primary border-t-transparent animate-spin" />
+          </div>
+        );
+      }
       if (!store) {
         content = (
           <Routes>

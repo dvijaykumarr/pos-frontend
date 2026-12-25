@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getBranchById } from "@/Redux Toolkit/features/branch/branchThunks";
 import BranchManagerSidebar from "./BranchManagerSidebar";
 import BranchManagerTopbar from "./BranchManagerTopbar";
+import { getToken } from "@/utils/authStorage";
 
 export default function BranchManagerDashboard({ children }) {
   const dispatch = useDispatch();
@@ -11,8 +12,9 @@ export default function BranchManagerDashboard({ children }) {
   
   useEffect(() => {
     // Fetch branch data when component mounts
-    if (localStorage.getItem("jwt") && userProfile?.branchId) {
-      dispatch(getBranchById({ id: userProfile.branchId, jwt: localStorage.getItem("jwt") }));
+    const jwt = getToken();
+    if (jwt && userProfile?.branchId) {
+      dispatch(getBranchById({ id: userProfile.branchId, jwt }));
     }
   }, [dispatch, userProfile]);
 

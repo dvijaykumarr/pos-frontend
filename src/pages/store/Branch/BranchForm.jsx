@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
 import { createBranch, updateBranch } from "@/Redux Toolkit/features/branch/branchThunks";
+import { getToken } from "@/utils/authStorage";
 
 const BranchForm = ({ initialValues, onSubmit, onCancel, isEditing }) => {
   const dispatch = useDispatch();
@@ -21,7 +22,7 @@ const BranchForm = ({ initialValues, onSubmit, onCancel, isEditing }) => {
 
   const handleSubmit = async (values, { setSubmitting }) => {
     try {
-      const jwt = localStorage.getItem("jwt");
+      const jwt = getToken();
       if (!store?.id) {
         toast({
           title: "Error",

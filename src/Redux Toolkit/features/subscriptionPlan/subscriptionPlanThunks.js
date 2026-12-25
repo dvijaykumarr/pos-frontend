@@ -1,9 +1,11 @@
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import api from "@/utils/api";
+import { getToken } from "@/utils/authStorage";
+import { getErrorMessage } from "@/api/errors";
 
 // Helper function to get JWT token
 const getAuthToken = () => {
-  const token = localStorage.getItem("jwt");
+  const token = getToken();
   if (!token) {
     throw new Error("No JWT token found");
   }
@@ -32,7 +34,7 @@ export const createSubscriptionPlan = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to create subscription plan"
+        getErrorMessage(err, "Failed to create subscription plan")
       );
     }
   }
@@ -53,7 +55,7 @@ export const updateSubscriptionPlan = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to update subscription plan"
+        getErrorMessage(err, "Failed to update subscription plan")
       );
     }
   }
@@ -72,7 +74,7 @@ export const getAllSubscriptionPlans = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch subscription plans"
+        getErrorMessage(err, "Failed to fetch subscription plans")
       );
     }
   }
@@ -91,7 +93,7 @@ export const getSubscriptionPlanById = createAsyncThunk(
       return res.data;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to fetch subscription plan"
+        getErrorMessage(err, "Failed to fetch subscription plan")
       );
     }
   }
@@ -110,7 +112,7 @@ export const deleteSubscriptionPlan = createAsyncThunk(
       return id;
     } catch (err) {
       return rejectWithValue(
-        err.response?.data?.message || "Failed to delete subscription plan"
+        getErrorMessage(err, "Failed to delete subscription plan")
       );
     }
   }

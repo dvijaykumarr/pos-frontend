@@ -22,6 +22,7 @@ import { PhoneOutgoing } from "lucide-react";
 import { X } from "lucide-react";
 import { useState } from "react";
 import { uploadToCloudinary } from "../../../utils/uploadToCloudinary";
+import { getToken } from "@/utils/authStorage";
 
 const validationSchema = Yup.object({
   name: Yup.string().required("Product name is required"),
@@ -69,7 +70,7 @@ const ProductForm = ({
 
   const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     try {
-      const token = localStorage.getItem("jwt");
+      const token = getToken();
       const dto = {
         ...values,
         mrp: parseFloat(values.mrp),
@@ -107,7 +108,7 @@ const ProductForm = ({
   };
 
   useEffect(() => {
-    const token = localStorage.getItem("jwt");
+    const token = getToken();
     if (store?.id && token) {
       dispatch(getCategoriesByStore({ storeId: store.id, token }));
     }

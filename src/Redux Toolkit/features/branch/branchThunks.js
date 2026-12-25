@@ -1,5 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
+import { getErrorMessage } from '@/api/errors';
 
 // 🔹 Create Branch
 export const createBranch = createAsyncThunk('branch/create', async ({ dto, jwt }, { rejectWithValue }) => {
@@ -11,7 +12,7 @@ export const createBranch = createAsyncThunk('branch/create', async ({ dto, jwt 
     return res.data;
   } catch (err) {
     console.error('Create branch error:', err);
-    return rejectWithValue(err.response?.data?.message || 'Create branch failed');
+    return rejectWithValue(getErrorMessage(err, 'Create branch failed'));
   }
 });
 
@@ -25,7 +26,7 @@ export const getBranchById = createAsyncThunk('branch/getById', async ({ id, jwt
     return res.data;
   } catch (err) {
     console.error('Get branch by ID error:', err);
-    return rejectWithValue(err.response?.data?.message || 'Branch not found');
+    return rejectWithValue(getErrorMessage(err, 'Branch not found'));
   }
 });
 
@@ -39,7 +40,7 @@ export const getAllBranchesByStore = createAsyncThunk('branch/getAllByStore', as
     return res.data;
   } catch (err) {
     console.error('Get all branches by store error:', err);
-    return rejectWithValue(err.response?.data?.message || 'Failed to fetch branches');
+    return rejectWithValue(getErrorMessage(err, 'Failed to fetch branches'));
   }
 });
 
@@ -53,7 +54,7 @@ export const updateBranch = createAsyncThunk('branch/update', async ({ id, dto, 
     return res.data;
   } catch (err) {
     console.error('Update branch error:', err);
-    return rejectWithValue(err.response?.data?.message || 'Update failed');
+    return rejectWithValue(getErrorMessage(err, 'Update failed'));
   }
 });
 
@@ -67,7 +68,7 @@ export const deleteBranch = createAsyncThunk('branch/delete', async ({ id, jwt }
     return id;
   } catch (err) {
     console.error('Delete branch error:', err);
-    return rejectWithValue(err.response?.data?.message || 'Delete failed');
+    return rejectWithValue(getErrorMessage(err, 'Delete failed'));
   }
 });
 

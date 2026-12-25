@@ -1,5 +1,6 @@
 import React from "react";
 import { Routes, Route } from "react-router";
+import PageNotFound from "../pages/common/PageNotFound";
 
 // Import SuperAdmin pages
 import SuperAdminDashboard from "../pages/SuperAdminDashboard/SuperAdminDashboard";
@@ -24,6 +25,7 @@ const SuperAdminRoutes = () => {
         <Route path="subscriptions" element={<SubscriptionPlansPage />} />
         <Route path="settings" element={<SettingsPage />} />
       </Route>
+      <Route path="*" element={<PageNotFound />} />
     </Routes>
   );
 };

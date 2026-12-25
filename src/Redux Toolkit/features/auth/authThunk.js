@@ -4,7 +4,7 @@ import apiClient from "@/api/client";
 import { setToken } from "@/utils/authStorage";
 import { getErrorMessage } from "@/api/errors";
 
-// ✅ Signup
+// Signup
 export const signup = createAsyncThunk(
   "auth/signup",
   async (userData, { rejectWithValue }) => {
@@ -12,7 +12,7 @@ export const signup = createAsyncThunk(
       const res = await authApi.signup(userData);
       const data = res.data?.data || res.data;
       if (data?.jwt) {
-        setToken(data.jwt);
+        setToken(data.jwt, true);
       }
       return data;
     } catch (err) {
@@ -21,15 +21,15 @@ export const signup = createAsyncThunk(
   }
 );
 
-// ✅ Login
+// Login
 export const login = createAsyncThunk(
   "auth/login",
-  async (credentials, { rejectWithValue }) => {
+  async ({ remember = true, ...credentials }, { rejectWithValue }) => {
     try {
       const res = await authApi.login(credentials);
       const data = res.data?.data || res.data;
       if (data?.jwt) {
-        setToken(data.jwt);
+        setToken(data.jwt, remember);
       }
       return data;
     } catch (err) {
@@ -38,7 +38,7 @@ export const login = createAsyncThunk(
   }
 );
 
-// ✅ Forgot Password
+// Forgot Password
 export const forgotPassword = createAsyncThunk(
   "auth/forgotPassword",
   async (email, { rejectWithValue }) => {
@@ -53,7 +53,7 @@ export const forgotPassword = createAsyncThunk(
   }
 );
 
-// ✅ Reset Password
+// Reset Password
 export const resetPassword = createAsyncThunk(
   "auth/resetPassword",
   async ({ token, password }, { rejectWithValue }) => {

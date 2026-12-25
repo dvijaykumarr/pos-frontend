@@ -1,131 +1,97 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
+import { getToken } from '@/utils/authStorage';
+import { getErrorMessage } from '@/api/errors';
 
-// 🔹 Create inventory
+const getAuthHeaders = () => {
+  const token = getToken();
+  if (!token) {
+    throw new Error('No JWT token found');
+  }
+  return {
+    Authorization: `Bearer ${token}`,
+  };
+};
+
+// Create inventory
 export const createInventory = createAsyncThunk(
   'inventory/create',
   async (dto, { rejectWithValue }) => {
-    const token = localStorage.getItem('jwt');
-    const config = {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    };
     try {
-      const res = await api.post('/api/inventories', dto, config);
-      console.log('createInventory fulfilled:', res.data);
+      const res = await api.post('/api/inventories', dto, { headers: getAuthHeaders() });
       return res.data;
     } catch (err) {
-      console.error('createInventory rejected:', err.response?.data?.message || err);
-      return rejectWithValue(err.response?.data?.message || 'Failed to create inventory');
+      return rejectWithValue(getErrorMessage(err, 'Failed to create inventory'));
     }
   }
 );
 
-// 🔹 Update inventory
+// Update inventory
 export const updateInventory = createAsyncThunk(
   'inventory/update',
   async ({ id, dto }, { rejectWithValue }) => {
-    const token = localStorage.getItem('jwt');
-    const config = {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    };
     try {
-      const res = await api.put(`/api/inventories/${id}`, dto, config);
-      console.log('updateInventory fulfilled:', res.data);
+      const res = await api.put(`/api/inventories/${id}`, dto, { headers: getAuthHeaders() });
       return res.data;
     } catch (err) {
-      console.error('updateInventory rejected:', err.response?.data?.message || err);
-      return rejectWithValue(err.response?.data?.message || 'Failed to update inventory');
+      return rejectWithValue(getErrorMessage(err, 'Failed to update inventory'));
     }
   }
 );
 
-// 🔹 Delete inventory
+// Delete inventory
 export const deleteInventory = createAsyncThunk(
   'inventory/delete',
   async (id, { rejectWithValue }) => {
-    const token = localStorage.getItem('jwt');
-     const config = {
-       headers: {
-         Authorization: `Bearer ${token}`,
-       },
-     };
     try {
-      await api.delete(`/api/inventories/${id}`, config);
-      console.log('deleteInventory fulfilled:', id);
+      await api.delete(`/api/inventories/${id}`, { headers: getAuthHeaders() });
       return id;
     } catch (err) {
-      console.error('deleteInventory rejected:', err.response?.data?.message || err);
-      return rejectWithValue(err.response?.data?.message || 'Failed to delete inventory');
+      return rejectWithValue(getErrorMessage(err, 'Failed to delete inventory'));
     }
   }
 );
 
-// 🔹 Get inventory by ID
+// Get inventory by ID
 export const getInventoryById = createAsyncThunk(
   'inventory/getById',
   async (id, { rejectWithValue }) => {
-    const token = localStorage.getItem('jwt');
-    const config = {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    };
     try {
-      const res = await api.get(`/api/inventories/${id}`, config);
-      console.log('getInventoryById fulfilled:', res.data);
+      const res = await api.get(`/api/inventories/${id}`, { headers: getAuthHeaders() });
       return res.data;
     } catch (err) {
-      console.error('getInventoryById rejected:', err.response?.data?.message || err);
-      return rejectWithValue(err.response?.data?.message || 'Inventory not found');
+      return rejectWithValue(getErrorMessage(err, 'Inventory not found'));
     }
   }
 );
 
-// 🔹 Get inventory by branch ID
+// Get inventory by branch ID
 export const getInventoryByBranch = createAsyncThunk(
   'inventory/getByBranch',
   async (branchId, { rejectWithValue }) => {
-    const token = localStorage.getItem('jwt');
-    const config = {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    };
     try {
-      const res = await api.get(`/api/inventories/branch/${branchId}`, config);
-      console.log('getInventoryByBranch fulfilled:', res.data);
+      const res = await api.get(`/api/inventories/branch/${branchId}`, { headers: getAuthHeaders() });
       return res.data;
     } catch (err) {
-      console.error('getInventoryByBranch rejected:', err.response?.data?.message || err);
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch branch inventory');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch branch inventory'));
     }
   }
 );
 
-// 🔹 Get inventory by product ID (and branch ID)
+// Get inventory by product ID (and branch ID)
 export const getInventoryByProduct = createAsyncThunk(
   'inventory/getByProduct',
   async (arg, { rejectWithValue }) => {
-    const token = localStorage.getItem('jwt');
-    const config = {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    };
     try {
       const branchId = typeof arg === 'object' ? arg.branchId : undefined;
       const productId = typeof arg === 'object' ? arg.productId : arg;
       const url = branchId
         ? `/api/inventories/branch/${branchId}/product/${productId}`
         : `/api/inventories/${productId}`;
-      const res = await api.get(url, config);
+      const res = await api.get(url, { headers: getAuthHeaders() });
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch product inventory');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch product inventory'));
     }
   }
 );

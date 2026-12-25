@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import api from '@/utils/api';
 import { getToken } from '@/utils/authStorage';
+import { getErrorMessage } from '@/api/errors';
 
 // Helper function to get JWT token
 const getAuthToken = () => {
@@ -47,7 +48,7 @@ export const createRefund = createAsyncThunk(
         requestData: refundDTO
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to create refund');
+      return rejectWithValue(getErrorMessage(err, 'Failed to create refund'));
     }
   }
 );
@@ -82,7 +83,7 @@ export const getAllRefunds = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch refunds');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch refunds'));
     }
   }
 );
@@ -119,7 +120,7 @@ export const getRefundsByCashier = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch refunds by cashier');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch refunds by cashier'));
     }
   }
 );
@@ -156,7 +157,7 @@ export const getRefundsByBranch = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch refunds by branch');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch refunds by branch'));
     }
   }
 );
@@ -193,7 +194,7 @@ export const getRefundsByShift = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch refunds by shift');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch refunds by shift'));
     }
   }
 );
@@ -212,7 +213,7 @@ export const getRefundsByCashierAndDateRange = createAsyncThunk(
       });
       return res.data;
     } catch (err) {
-      return rejectWithValue(err.response?.data?.message || 'Failed to fetch refunds by cashier and date range');
+      return rejectWithValue(getErrorMessage(err, 'Failed to fetch refunds by cashier and date range'));
     }
   }
 );
@@ -245,7 +246,7 @@ export const getRefundById = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Refund not found');
+      return rejectWithValue(getErrorMessage(err, 'Refund not found'));
     }
   }
 );
@@ -271,7 +272,7 @@ export const deleteRefund = createAsyncThunk(
         statusText: err.response?.statusText
       });
       
-      return rejectWithValue(err.response?.data?.message || 'Failed to delete refund');
+      return rejectWithValue(getErrorMessage(err, 'Failed to delete refund'));
     }
   }
 ); 

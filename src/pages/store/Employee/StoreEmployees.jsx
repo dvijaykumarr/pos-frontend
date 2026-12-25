@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import {
@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog";
 import { EmployeeForm, EmployeeTable } from ".";
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect } from "react";
 import {
   createStoreEmployee,
   findStoreEmployees,
@@ -18,60 +17,102 @@ import {
   deleteEmployee,
 } from "@/Redux Toolkit/features/employee/employeeThunks";
 import { storeAdminRole } from "../../../utils/userRole";
+import { getToken } from "@/utils/authStorage";
+import { useToast } from "@/components/ui/use-toast";
 
 export default function StoreEmployees() {
   const dispatch = useDispatch();
+  const { toast } = useToast();
   const { employees } = useSelector((state) => state.employee);
-  const {store}=useSelector(state=>state.store)
+  const { store } = useSelector((state) => state.store);
+  const { userProfile } = useSelector((state) => state.user);
+  const isStoreAdmin = userProfile?.role === "ROLE_STORE_ADMIN";
 
   useEffect(() => {
-    if (store?.id) {
+    const token = getToken();
+    if (store?.id && token) {
       dispatch(
         findStoreEmployees({
-          storeId: store?.id,
-          token: localStorage.getItem("jwt"),
+          storeId: store.id,
+          token,
         })
       );
     }
-  }, [dispatch, store?.id, localStorage.getItem("jwt")]);
+  }, [dispatch, store?.id]);
 
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [currentEmployee, setCurrentEmployee] = useState(null);
 
-  const handleAddEmployee = (newEmployeeData) => {
-    if (store?.id && localStorage.getItem("jwt")) {
-      dispatch(
+  const handleAddEmployee = async (newEmployeeData) => {
+    const token = getToken();
+    if (!store?.id || !token) return;
+    try {
+      await dispatch(
         createStoreEmployee({
           employee: {
             ...newEmployeeData,
-            storeId: store?.id,
+            storeId: store.id,
             username: newEmployeeData.email.split("@")[0],
           },
-          storeId: store?.id,
-          token: localStorage.getItem("jwt"),
+          storeId: store.id,
+          token,
         })
-      );
+      ).unwrap();
+      toast({
+        title: "Success",
+        description: "Employee created successfully",
+      });
       setIsAddDialogOpen(false);
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err || "Failed to create employee",
+        variant: "destructive",
+      });
     }
   };
 
-  const handleEditEmployee = (updatedEmployeeData) => {
-    if (currentEmployee?.id && localStorage.getItem("jwt")) {
-      dispatch(
+  const handleEditEmployee = async (updatedEmployeeData) => {
+    const token = getToken();
+    if (!currentEmployee?.id || !token) return;
+    try {
+      await dispatch(
         updateEmployee({
           employeeId: currentEmployee.id,
           employeeDetails: updatedEmployeeData,
-          token: localStorage.getItem("jwt"),
+          token,
         })
-      );
+      ).unwrap();
+      toast({
+        title: "Success",
+        description: "Employee updated successfully",
+      });
       setIsEditDialogOpen(false);
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err || "Failed to update employee",
+        variant: "destructive",
+      });
     }
   };
 
-  const handleDeleteEmployee = (id) => {
-    if (localStorage.getItem("jwt")) {
-      dispatch(deleteEmployee({ employeeId: id, token: localStorage.getItem("jwt") }));
+  const handleDeleteEmployee = async (id) => {
+    const token = getToken();
+    if (!token || !isStoreAdmin) return;
+    try {
+      await dispatch(deleteEmployee({ employeeId: id, token })).unwrap();
+      toast({
+        title: "Success",
+        description: "Employee deleted successfully",
+      });
+    } catch (err) {
+      toast({
+        title: "Error",
+        description: err || "Failed to delete employee",
+        variant: "destructive",
+      });
     }
   };
 
@@ -86,30 +127,32 @@ export default function StoreEmployees() {
         <h1 className="text-3xl font-bold tracking-tight">
           Employee Management
         </h1>
-        <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
-          <DialogTrigger asChild>
-            <Button className="bg-emerald-600 hover:bg-emerald-700">
-              <Plus className="mr-2 h-4 w-4" /> Add Employee
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-h-[80vh] overflow-y-auto">
-            <DialogHeader>
-              <DialogTitle>Add New Employee</DialogTitle>
-            </DialogHeader>
-            <EmployeeForm
-              onSubmit={handleAddEmployee}
-              initialData={{
-                fullName: "",
-                email: "",
-                password: "",
-                phone: "",
-                role: "",
-                branchId: "",
-              }}
-              roles={storeAdminRole}
-            />
-          </DialogContent>
-        </Dialog>
+        {isStoreAdmin && (
+          <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-emerald-600 hover:bg-emerald-700">
+                <Plus className="mr-2 h-4 w-4" /> Add Employee
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-h-[80vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle>Add New Employee</DialogTitle>
+              </DialogHeader>
+              <EmployeeForm
+                onSubmit={handleAddEmployee}
+                initialData={{
+                  fullName: "",
+                  email: "",
+                  password: "",
+                  phone: "",
+                  role: "",
+                  branchId: "",
+                }}
+                roles={storeAdminRole}
+              />
+            </DialogContent>
+          </Dialog>
+        )}
 
         <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
           <DialogContent className="max-h-[80vh] overflow-y-auto">
@@ -136,6 +179,7 @@ export default function StoreEmployees() {
         employees={employees}
         onEdit={openEditDialog}
         onDelete={handleDeleteEmployee}
+        canDelete={isStoreAdmin}
       />
     </div>
   );

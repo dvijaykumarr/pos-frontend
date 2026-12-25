@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Edit, Trash2, MapPin, Phone, Users, Loader2 } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { deleteBranch, getAllBranchesByStore } from "@/Redux Toolkit/features/branch/branchThunks";
+import { getToken } from "@/utils/authStorage";
 
 const BranchTable = ({ branches, loading, onEdit }) => {
   const dispatch = useDispatch();
@@ -12,7 +13,7 @@ const BranchTable = ({ branches, loading, onEdit }) => {
 
   const handleDeleteBranch = async (id) => {
     try {
-      const jwt = localStorage.getItem("jwt");
+      const jwt = getToken();
       if (!id || !jwt) {
         toast({
           title: "Error",

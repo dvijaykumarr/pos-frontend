@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useDispatch, useSelector } from 'react-redux';
 import { createCategory, updateCategory } from '@/Redux Toolkit/features/category/categoryThunks';
+import { getToken } from '@/utils/authStorage';
 import { toast } from '@/components/ui/use-toast';
 
 const validationSchema = Yup.object({
@@ -26,7 +27,7 @@ const CategoryForm = ({ initialValues, onSubmit, onCancel, isEditing = false }) 
 
   const handleSubmit = async (values, { setSubmitting, resetForm }) => {
     try {
-      const token = localStorage.getItem('jwt');
+      const token = getToken();
       const dto = {
         ...values,
         storeId: store.id,
