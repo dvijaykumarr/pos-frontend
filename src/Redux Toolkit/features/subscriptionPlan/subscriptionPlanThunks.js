@@ -64,10 +64,14 @@ export const updateSubscriptionPlan = createAsyncThunk(
 // 📦 Get All Subscription Plans
 export const getAllSubscriptionPlans = createAsyncThunk(
   "subscriptionPlan/getAll",
-  async (_, { rejectWithValue }) => {
+  async (_, { getState, rejectWithValue }) => {
     try {
       const headers = getAuthHeaders();
-      const res = await api.get("/api/super-admin/subscription-plans", {
+      const role = getState()?.user?.userProfile?.role;
+      const endpoint = role === "ROLE_ADMIN"
+        ? "/api/super-admin/subscription-plans"
+        : "/api/subscription-plans";
+      const res = await api.get(endpoint, {
         headers,
       });
       console.log("get all subscription plans - ",res.data);

@@ -17,6 +17,7 @@ import InvoiceDialog from "./order/OrderDetails/InvoiceDialog";
 const CreateOrderPage = () => {
   const { toast } = useToast();
   const searchInputRef = useRef(null);
+  const discountInputRef = useRef(null);
 
   const { error: orderError } = useSelector((state) => state.order);
 
@@ -42,6 +43,27 @@ const CreateOrderPage = () => {
     }
   }, []);
 
+  // Global POS keyboard shortcuts: F1 Search, F2 Discount, F3 Customer, Ctrl+Enter Payment
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "F1") {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (e.key === "F2") {
+        e.preventDefault();
+        discountInputRef.current?.focus();
+      } else if (e.key === "F3") {
+        e.preventDefault();
+        setShowCustomerDialog(true);
+      } else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        setShowPaymentDialog(true);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
+
   return (
     <div className="h-full flex flex-col bg-background">
       {/* Header */}
@@ -59,6 +81,7 @@ const CreateOrderPage = () => {
         <CustomerPaymentSection
           setShowCustomerDialog={setShowCustomerDialog}
           setShowPaymentDialog={setShowPaymentDialog}
+          discountInputRef={discountInputRef}
         />
       </div>
 

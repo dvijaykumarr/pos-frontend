@@ -2,6 +2,17 @@ import React from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatDateTime } from '../../../../utils/formateDate';
 
+const formatDuration = (start, end) => {
+  if (!start) return 'N/A';
+  const startMs = new Date(start).getTime();
+  const endMs = end ? new Date(end).getTime() : Date.now();
+  if (Number.isNaN(startMs) || Number.isNaN(endMs) || endMs < startMs) return 'N/A';
+  const totalMinutes = Math.floor((endMs - startMs) / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}h ${minutes}m`;
+};
+
 const ShiftInformationCard = ({ shiftData }) => {
   
 
@@ -20,11 +31,11 @@ const ShiftInformationCard = ({ shiftData }) => {
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Shift End:</span>
-            <span>{shiftData.shiftEnd?(shiftData.shiftEnd):"ongoing"}</span>
+            <span>{shiftData.shiftEnd ? formatDateTime(shiftData.shiftEnd) : "Ongoing"}</span>
           </div>
           <div className="flex justify-between">
             <span className="text-muted-foreground">Duration:</span>
-            <span>8 hours</span>
+            <span>{formatDuration(shiftData.shiftStart, shiftData.shiftEnd)}</span>
           </div>
         </div>
       </CardContent>

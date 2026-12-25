@@ -95,3 +95,18 @@ export const getInventoryByProduct = createAsyncThunk(
     }
   }
 );
+
+// Import inventory via CSV items
+export const importInventoryCsv = createAsyncThunk(
+  'inventory/importCsv',
+  async ({ branchId, items }, { rejectWithValue }) => {
+    try {
+      const res = await api.post(`/api/inventories/branch/${branchId}/import`, items, {
+        headers: getAuthHeaders(),
+      });
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, 'Failed to import inventory CSV'));
+    }
+  }
+);

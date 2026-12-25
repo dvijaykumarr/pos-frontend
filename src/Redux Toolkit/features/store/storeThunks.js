@@ -270,13 +270,17 @@ export const addEmployee = createAsyncThunk(
 // 🔹 Moderate store (approve/block/reject)
 export const moderateStore = createAsyncThunk(
   "store/moderateStore",
-  async ({ storeId, status, action }, { rejectWithValue }) => {
+  async ({ storeId, status, action, reason }, { rejectWithValue }) => {
     try {
       const headers = getAuthHeaders();
       const targetStatus = (status || action || "").toUpperCase();
+      const params = { status: targetStatus };
+      if (reason && reason.trim()) {
+        params.reason = reason.trim();
+      }
       const res = await api.put(`/api/stores/${storeId}/moderate`, null, {
         headers,
-        params: { status: targetStatus },
+        params,
       });
       return res.data;
     } catch (err) {

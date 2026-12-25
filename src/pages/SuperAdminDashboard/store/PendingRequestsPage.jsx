@@ -77,7 +77,11 @@ export default function PendingRequestsPage() {
     if (selectedRequest && rejectionReason.trim()) {
       setUpdatingId(selectedRequest.id);
       try {
-        await dispatch(moderateStore({ storeId: selectedRequest.id, status: "BLOCKED" })).unwrap();
+        await dispatch(moderateStore({
+          storeId: selectedRequest.id,
+          status: "BLOCKED",
+          reason: rejectionReason.trim(),
+        })).unwrap();
         toast({
           title: "Store Rejected",
           description: `${selectedRequest.brand} has been rejected.`,

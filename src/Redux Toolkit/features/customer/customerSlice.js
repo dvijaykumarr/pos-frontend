@@ -5,7 +5,8 @@ import {
   deleteCustomer,
   getCustomerById,
   getAllCustomers,
-  searchCustomers
+  searchCustomers,
+  addLoyaltyPoints
 } from './customerThunks';
 
 const initialState = {
@@ -113,6 +114,25 @@ const customerSlice = createSlice({
         state.customers = action.payload;
       })
       .addCase(searchCustomers.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
+      // Add Loyalty Points
+      .addCase(addLoyaltyPoints.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(addLoyaltyPoints.fulfilled, (state, action) => {
+        state.loading = false;
+        const index = state.customers.findIndex(c => c.id === action.payload.id);
+        if (index !== -1) {
+          state.customers[index] = action.payload;
+        }
+        if (state.selectedCustomer && state.selectedCustomer.id === action.payload.id) {
+          state.selectedCustomer = action.payload;
+        }
+      })
+      .addCase(addLoyaltyPoints.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })

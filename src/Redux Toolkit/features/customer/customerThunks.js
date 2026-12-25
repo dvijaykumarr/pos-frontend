@@ -179,4 +179,21 @@ export const searchCustomers = createAsyncThunk(
       return rejectWithValue(getErrorMessage(err, 'Failed to search customers'));
     }
   }
-); 
+);
+
+// 🔹 Add Loyalty Points
+export const addLoyaltyPoints = createAsyncThunk(
+  'customer/addLoyaltyPoints',
+  async ({ id, points }, { rejectWithValue }) => {
+    try {
+      const headers = getAuthHeaders();
+      const res = await api.patch(`/api/customers/${id}/loyalty-points`, null, {
+        headers,
+        params: { points },
+      });
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(getErrorMessage(err, 'Failed to add loyalty points'));
+    }
+  }
+);

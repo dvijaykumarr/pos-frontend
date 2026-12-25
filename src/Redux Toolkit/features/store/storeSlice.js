@@ -51,7 +51,11 @@ const storeSlice = createSlice({
         state.stores = action.payload;
       })
       .addCase(updateStore.fulfilled, (state, action) => {
-        state.store = action.payload;
+        const updated = action.payload;
+        if (state.store?.id === updated.id) {
+          state.store = updated;
+        }
+        state.stores = state.stores.map((s) => (s.id === updated.id ? updated : s));
       })
       .addCase(deleteStore.fulfilled, (state) => {
         state.store = null;

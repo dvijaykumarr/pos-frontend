@@ -13,7 +13,7 @@ import { getToken, setToken, clearToken } from '@/utils/authStorage';
 const Onboarding = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading, error, isCompleted } = useSelector((state) => state.onboarding);
+  const { loading, error } = useSelector((state) => state.onboarding);
   
   const [step, setStep] = useState(1);
   const [fadeIn, setFadeIn] = useState(true);
@@ -121,16 +121,6 @@ const Onboarding = () => {
       }, 150);
     }
   };
-
-
-
-  // Handle successful completion
-  useEffect(() => {
-    if (isCompleted) {
-      alert('Onboarding completed successfully!');
-      // TODO: Redirect to dashboard or login
-    }
-  }, [isCompleted]);
 
   const renderStep = () => {
     switch (step) {

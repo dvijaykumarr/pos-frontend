@@ -139,61 +139,45 @@ export default function StoreDetailDrawer({
             </CardContent>
           </Card>
 
-          {/* Business Documents */}
+          {/* Store Configuration & Notes */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <FileText className="w-5 h-5" />
-                Business Documents
+                Configuration & Status Details
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">GST Number</label>
-                  <p className="text-sm">{store.gstNumber || "Not provided"}</p>
+                  <label className="text-sm font-medium text-muted-foreground">Store Type</label>
+                  <p className="text-sm">{store.storeType || "General Retail"}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground">PAN Number</label>
-                  <p className="text-sm">{store.panNumber || "Not provided"}</p>
+                  <label className="text-sm font-medium text-muted-foreground">Tax & Currency</label>
+                  <p className="text-sm">{store.taxRate ?? 18}% GST ({store.currency || "INR"})</p>
                 </div>
               </div>
-              
-              {/* Document Previews */}
-              {store.documents && store.documents.length > 0 && (
+              {store.description && (
                 <div>
-                  <label className="text-sm font-medium text-muted-foreground mb-2 block">
-                    Uploaded Documents
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {store.documents.map((doc, index) => (
-                      <div
-                        key={index}
-                        className="border rounded-lg p-2 text-center cursor-pointer hover:bg-muted/50"
-                      >
-                        <FileText className="w-8 h-8 mx-auto mb-1 text-muted-foreground" />
-                        <p className="text-xs">{doc.name}</p>
-                      </div>
-                    ))}
-                  </div>
+                  <label className="text-sm font-medium text-muted-foreground">Description</label>
+                  <p className="text-sm text-muted-foreground">{store.description}</p>
+                </div>
+              )}
+              {store.receiptFooter && (
+                <div>
+                  <label className="text-sm font-medium text-muted-foreground">Receipt Footer</label>
+                  <p className="text-sm text-muted-foreground">{store.receiptFooter}</p>
+                </div>
+              )}
+              {store.rejectionReason && (
+                <div className="p-3 rounded-md bg-red-50 border border-red-200 text-red-700">
+                  <label className="text-xs font-semibold uppercase block">Moderation Reason</label>
+                  <p className="text-sm">{store.rejectionReason}</p>
                 </div>
               )}
             </CardContent>
           </Card>
-
-          {/* Additional Information */}
-          {store.additionalInfo && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Additional Information</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">
-                  {store.additionalInfo}
-                </p>
-              </CardContent>
-            </Card>
-          )}
         </div>
       </SheetContent>
     </Sheet>

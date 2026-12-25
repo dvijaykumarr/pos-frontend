@@ -31,8 +31,8 @@ const TransactionTable = ({filteredTransactions,handleViewTransaction}) => {
                         </span>
                       </TableCell>
                       <TableCell>{transaction.customer?.fullName}</TableCell>
-                      <TableCell className={transaction.totalAmount > 0 ? 'text-green-600 font-medium' : 'text-red-600 font-medium'}>
-                        {transaction.totalAmount > 0 ? `+$${transaction.totalAmount.toFixed(2)}` : `-$${Math.abs(transaction.totalAmount).toFixed(2)}`}
+                      <TableCell className={transaction.totalAmount >= 0 ? 'text-green-600 font-medium' : 'text-red-600 font-medium'}>
+                        {transaction.totalAmount >= 0 ? `₹${Number(transaction.totalAmount || 0).toFixed(2)}` : `-₹${Math.abs(transaction.totalAmount || 0).toFixed(2)}`}
                       </TableCell>
                       <TableCell>{transaction.paymentType}</TableCell>
                       <TableCell>

@@ -6,53 +6,16 @@ import { getAllSubscriptionPlans } from '../../../Redux Toolkit/features/subscri
 import { subscribeToPlan, upgradeSubscription, getStoreSubscriptions } from '../../../Redux Toolkit/features/subscription/subscriptionThunks';
 
 
-const DEFAULT_PLANS = [
-  {
-    id: "starter",
-    name: "Starter",
-    price: 999,
-    billingCycle: "MONTHLY",
-    description: "For single-branch retail stores",
-    maxBranches: 1,
-    maxUsers: 5,
-    maxProducts: 500,
-    extraFeatures: ["POS Billing", "Basic Analytics", "Inventory Tracking"],
-  },
-  {
-    id: "growth",
-    name: "Growth",
-    price: 2499,
-    billingCycle: "MONTHLY",
-    description: "For growing multi-branch businesses",
-    maxBranches: 5,
-    maxUsers: 25,
-    maxProducts: 5000,
-    extraFeatures: ["Multi-Branch Analytics", "Shift Reports", "Priority Support"],
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    price: 5999,
-    billingCycle: "MONTHLY",
-    description: "For large retail chains",
-    maxBranches: 50,
-    maxUsers: 250,
-    maxProducts: 50000,
-    extraFeatures: ["Unlimited Registers", "Custom Reports", "Dedicated Manager"],
-  },
-];
-
 const Upgrade = () => {
   const dispatch = useDispatch();
-  const { plans, loading: plansLoading, error: plansError } = useSelector((state) => state.subscriptionPlan);
-  const { subscriptions, loading: subLoading, error: subError } = useSelector((state) => state.subscription);
+  const { plans, loading: plansLoading } = useSelector((state) => state.subscriptionPlan);
+  const { subscriptions, loading: subLoading } = useSelector((state) => state.subscription);
   const { store } = useSelector((state) => state.store);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState(null);
   const [successMsg, setSuccessMsg] = useState(null);
 
-  const isBackendUnavailable = Boolean(plansError || subError);
-  const displayedPlans = plans && plans.length > 0 ? plans : DEFAULT_PLANS;
+  const displayedPlans = plans || [];
 
   // Get current active subscription for this store
   const currentSubscription = subscriptions?.find(
@@ -62,35 +25,26 @@ const Upgrade = () => {
   useEffect(() => {
     dispatch(getAllSubscriptionPlans());
     if (store?.id) {
-      dispatch(getStoreSubscriptions({ storeId: store.id , status:"ACTIVE"}));
+      dispatch(getStoreSubscriptions({ storeId: store.id, status: "ACTIVE" }));
     }
   }, [dispatch, store?.id]);
 
   const handleSubscribe = async (planId) => {
     if (!store?.id) return;
-    if (isBackendUnavailable || typeof planId === "string") {
-      setSuccessMsg("Plan selected. Subscription payment gateway is not enabled on this backend environment.");
-      return;
-    }
     setActionLoading(true);
     setActionError(null);
     setSuccessMsg(null);
     try {
       if (currentSubscription) {
-        // Upgrade
-        // await dispatch(subscribeToPlan({ storeId: store.id, planId })).unwrap();
         await dispatch(upgradeSubscription({ storeId: store.id, planId })).unwrap();
-        setSuccessMsg('Subscription upgraded successfully rediracting to checkout page!');
-        // dispatch(createPaymentLinkThunk({planId, paymentMethod: 'STRIPE'})).unwrap();
+        setSuccessMsg('Subscription upgraded successfully!');
       } else {
-        // New subscription
         await dispatch(subscribeToPlan({ storeId: store.id, planId })).unwrap();
-        setSuccessMsg('Subscribed successfully rediracting to checkout page!');
+        setSuccessMsg('Subscribed to plan successfully!');
       }
-      // Refresh subscriptions
-      dispatch(getStoreSubscriptions({ storeId: store.id, status:"ACTIVE" }));
+      dispatch(getStoreSubscriptions({ storeId: store.id, status: "ACTIVE" }));
     } catch (err) {
-      setActionError((err && err.message) || 'Failed to subscribe/upgrade.');
+      setActionError((typeof err === 'string' ? err : err?.message) || 'Failed to subscribe/upgrade.');
     } finally {
       setActionLoading(false);
     }

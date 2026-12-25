@@ -15,6 +15,7 @@ import {
 import { getBranchById } from "../../../Redux Toolkit/features/branch/branchThunks";
 import { getInventoryByBranch } from "../../../Redux Toolkit/features/inventory/inventoryThunks";
 import { clearSearchResults } from '@/Redux Toolkit/features/product/productSlice';
+import { addToCart, selectCartItems } from "../../../Redux Toolkit/features/cart/cartSlice";
 import { getToken } from "@/utils/authStorage";
 
 const ProductSection = ({searchInputRef}) => {
@@ -22,12 +23,15 @@ const ProductSection = ({searchInputRef}) => {
   const { branch } = useSelector((state) => state.branch);
   const { userProfile } = useSelector((state) => state.user);
   const [searchTerm, setSearchTerm] = useState("");
+  const [scanMode, setScanMode] = useState(false);
   const {
     products,
     searchResults,
     loading,
     error: productsError
   } = useSelector((state) => state.product);
+  const inventories = useSelector((state) => state.inventory.inventories);
+  const cartItems = useSelector(selectCartItems);
 
   const { toast } = useToast();
 
@@ -132,6 +136,52 @@ const ProductSection = ({searchInputRef}) => {
     }
   };
 
+  // Add matched product by exact SKU or barcode Enter key
+  const handleSearchKeyDown = (e) => {
+    if (e.key !== "Enter") return;
+    const code = searchTerm.trim().toLowerCase();
+    if (!code) return;
+
+    const pool = [...(products || []), ...(searchResults || [])];
+    const match =
+      pool.find((p) => String(p.sku || "").toLowerCase() === code) ||
+      (scanMode && getDisplayProducts().length === 1 ? getDisplayProducts()[0] : null);
+
+    if (!match) {
+      if (scanMode) {
+        toast({
+          title: "Barcode Not Found",
+          description: `No product matches SKU "${searchTerm.trim()}"`,
+          variant: "destructive",
+          duration: 3000,
+        });
+      }
+      return;
+    }
+
+    e.preventDefault();
+    const inv = (inventories || []).find((i) => i.productId === match.id);
+    const inCartQty = cartItems.find((item) => item.id === match.id)?.quantity || 0;
+    if (inv !== undefined && inCartQty >= Number(inv.quantity ?? 0)) {
+      toast({
+        title: "Stock Limit Reached",
+        description: `Only ${inv.quantity} units of ${match.name} available in branch stock`,
+        variant: "destructive",
+        duration: 3000,
+      });
+      return;
+    }
+
+    dispatch(addToCart(match));
+    toast({
+      title: "Added via Scan",
+      description: `${match.name} added to cart`,
+      duration: 2500,
+    });
+    setSearchTerm("");
+    dispatch(clearSearchResults());
+  };
+
     // Show error toast if products fail to load
     useEffect(() => {
       if (productsError) {
@@ -152,10 +202,15 @@ const ProductSection = ({searchInputRef}) => {
           <Input
             ref={searchInputRef}
             type="text"
-            placeholder="Search products or scan barcode (F1)"
+            placeholder={
+              scanMode
+                ? "Scan barcode / enter exact SKU and press Enter"
+                : "Search products or scan barcode (F1)"
+            }
             className="pl-10 pr-4 py-3 text-lg"
             value={searchTerm}
             onChange={handleSearchChange}
+            onKeyDown={handleSearchKeyDown}
             disabled={loading}
           />
         </div>
@@ -184,13 +239,18 @@ const ProductSection = ({searchInputRef}) => {
               </Button>
             )}
             <Button
-              variant="outline"
+              variant={scanMode ? "default" : "outline"}
               size="sm"
               className="text-xs"
               disabled={loading}
+              onClick={() => {
+                const next = !scanMode;
+                setScanMode(next);
+                searchInputRef.current?.focus();
+              }}
             >
               <Barcode className="w-4 h-4 mr-1" />
-              Scan
+              {scanMode ? "Scanning..." : "Scan"}
             </Button>
           </div>
         </div>

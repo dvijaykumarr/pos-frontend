@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useToast } from "@/components/ui/use-toast";
 import {
   getAllCustomers,
-  
+  addLoyaltyPoints,
 } from "@/Redux Toolkit/features/customer/customerThunks";
 import {
   getOrdersByCustomer,
@@ -89,7 +89,7 @@ const CustomerLookupPage = () => {
     }
   };
 
-  const handleAddPoints = () => {
+  const handleAddPoints = async () => {
     const error = validatePoints(pointsToAdd);
     if (error) {
       toast({
@@ -99,17 +99,28 @@ const CustomerLookupPage = () => {
       });
       return;
     }
+    if (!selectedCustomer?.id) return;
 
-    // In a real app, this would update the customer's loyalty points in the database
-    toast({
-      title: "Points Added",
-      description: `${pointsToAdd} points added to ${
-        selectedCustomer.fullName || selectedCustomer.name
-      }'s account`,
-    });
-
-    setShowAddPointsDialog(false);
-    setPointsToAdd(0);
+    try {
+      const updated = await dispatch(
+        addLoyaltyPoints({ id: selectedCustomer.id, points: pointsToAdd })
+      ).unwrap();
+      setSelectedCustomer(updated);
+      toast({
+        title: "Points Added",
+        description: `${pointsToAdd} points added to ${
+          updated.fullName || updated.name || "customer"
+        }'s account`,
+      });
+      setShowAddPointsDialog(false);
+      setPointsToAdd(0);
+    } catch (err) {
+      toast({
+        title: "Failed to Add Points",
+        description: err || "Could not update loyalty points",
+        variant: "destructive",
+      });
+    }
   };
 
 

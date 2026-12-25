@@ -30,7 +30,7 @@ const Refunds = () => {
   console.log("refund s", refunds)
   return (
     <>
-     <h1 className='font-bold text-2xl pb-5'>Refund Spike</h1>
+     <h1 className='font-bold text-2xl pb-5'>Branch Refunds</h1>
     <Table>
       <TableHeader>
         <TableRow>
@@ -48,14 +48,14 @@ const Refunds = () => {
               <TableCell className="font-medium">#{refund.id}</TableCell>
               <TableCell className="font-medium">#ORD-{refund.orderId}</TableCell>
             
-              <TableCell>₹{refund.amount || 499}</TableCell>
+              <TableCell>₹{Number(refund.amount ?? 0).toFixed(2)}</TableCell>
               <TableCell className="text-right">{refund.reason}</TableCell>
             </TableRow>
           ))
         ) : (
           <TableRow>
-            <TableCell colSpan={5} className="text-center py-4 text-gray-500">
-              No inventory found matching your criteria
+            <TableCell colSpan={4} className="text-center py-4 text-gray-500">
+              No refunds found for this branch
             </TableCell>
           </TableRow>
         )}

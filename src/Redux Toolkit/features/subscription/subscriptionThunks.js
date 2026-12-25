@@ -31,8 +31,8 @@ export const subscribeToPlan = createAsyncThunk(
       if (transactionId) params.transactionId = transactionId;
       const search = new URLSearchParams(params).toString();
       const res = await api.post(`/api/subscriptions/subscribe?${search}`, {}, { headers });
-      if(res.data){
-        window.location.href = res.data.checkoutUrl; // Redirect to payment URL
+      if (res.data?.checkoutUrl) {
+        window.location.href = res.data.checkoutUrl; // Redirect to payment URL when provided
       }
       console.log('✅ Subscribed to plan:', res.data);
       return res.data;
@@ -53,8 +53,8 @@ export const upgradeSubscription = createAsyncThunk(
       if (transactionId) params.transactionId = transactionId;
       const search = new URLSearchParams(params).toString();
       const res = await api.post(`/api/subscriptions/upgrade?${search}`, {}, { headers });
-      if(res.data){
-        window.location.href = res.data.checkoutUrl; // Redirect to payment URL
+      if (res.data?.checkoutUrl) {
+        window.location.href = res.data.checkoutUrl; // Redirect to payment URL when provided
       }
       console.log('✅ Upgraded subscription:', res.data);
       return res.data;

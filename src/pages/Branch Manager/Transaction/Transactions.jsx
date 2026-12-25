@@ -1,70 +1,127 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-import { Input } from "@/components/ui/input";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  Search,
-  Filter,
-  Calendar,
   Download,
-  Eye,
-  CreditCard,
   DollarSign,
   ArrowUpRight,
   ArrowDownLeft,
+  Printer,
 } from "lucide-react";
 import TransactionTable from "./TransactionTable";
-import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
-import { useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
 import { getOrdersByBranch } from "../../../Redux Toolkit/features/order/orderThunks";
-import { Printer } from "lucide-react";
-
-
+import { useToast } from "@/components/ui/use-toast";
+import { handlePrintOrderInvoice } from "../../cashier/order/pdf/pdfUtils";
+import { formatDateTime } from "../../../utils/formateDate";
 
 export default function Transactions() {
   const { orders } = useSelector((state) => state.order);
   const { branch } = useSelector((state) => state.branch);
+  const { store } = useSelector((state) => state.store);
   const dispatch = useDispatch();
+  const { toast } = useToast();
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
 
   useEffect(() => {
-    if (branch) {
-      dispatch(getOrdersByBranch({branchId:branch?.id}));
+    if (branch?.id) {
+      dispatch(getOrdersByBranch({ branchId: branch.id }));
     }
-  }, [branch]);
+  }, [branch, dispatch]);
 
-  // Calculate totals
-  const totalIncome = orders
-    .filter((t) => t.totalAmount > 0)
-    .reduce((sum, t) => sum + t.totalAmount, 0);
+  const completedSales = (orders || []).filter(
+    (t) => t.status !== "REFUNDED" && t.status !== "CANCELLED"
+  );
+  const refundedOrders = (orders || []).filter(
+    (t) => t.status === "REFUNDED"
+  );
 
-  const totalExpenses = orders
-    .filter((t) => t.totalAmount < 0)
-    .reduce((sum, t) => sum + Math.abs(t.totalAmount), 0);
-
-  const netAmount = totalIncome - totalExpenses || 0;
-
+  const totalIncome = completedSales.reduce(
+    (sum, t) => sum + Number(t.totalAmount || 0),
+    0
+  );
+  const totalRefunded = refundedOrders.reduce(
+    (sum, t) => sum + Number(t.totalAmount || 0),
+    0
+  );
+  const netAmount = totalIncome;
 
   const handleViewTransaction = (transaction) => {
     setSelectedTransaction(transaction);
     setIsViewDialogOpen(true);
   };
 
+  const handleExportCsv = () => {
+    if (!orders || orders.length === 0) {
+      toast({
+        title: "No Transactions",
+        description: "There are no transactions to export.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+    const headers = [
+      "Order ID",
+      "Date",
+      "Cashier",
+      "Customer",
+      "Payment Method",
+      "Subtotal",
+      "Discount",
+      "Tax",
+      "Total Amount",
+      "Status",
+    ];
+    const rows = orders.map((o) => [
+      `#ORD-${o.id}`,
+      o.createdAt || "",
+      o.cashier?.fullName || (o.cashierId ? `#${o.cashierId}` : "N/A"),
+      o.customer?.fullName || "Walk-in Customer",
+      o.paymentType || "N/A",
+      Number(o.subtotal ?? 0).toFixed(2),
+      Number(o.discountAmount ?? 0).toFixed(2),
+      Number(o.taxAmount ?? 0).toFixed(2),
+      Number(o.totalAmount ?? 0).toFixed(2),
+      o.status || "COMPLETED",
+    ]);
+
+    const csv = [headers, ...rows]
+      .map((row) => row.map(escapeCsv).join(","))
+      .join("\n");
+
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `branch-${branch?.id || "all"}-transactions.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Exported",
+      description: `${orders.length} transactions exported to CSV.`,
+    });
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
         <h1 className="text-3xl font-bold tracking-tight">Transactions</h1>
-        <Button className="bg-emerald-600 hover:bg-emerald-700">
+        <Button
+          className="bg-emerald-600 hover:bg-emerald-700"
+          onClick={handleExportCsv}
+        >
           <Download className="mr-2 h-4 w-4" /> Export Transactions
         </Button>
       </div>
@@ -76,10 +133,10 @@ export default function Transactions() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-500">
-                  Total Income
+                  Total Sales
                 </p>
                 <h3 className="text-2xl font-bold mt-1">
-                  ${totalIncome.toFixed(2)}
+                  ₹{totalIncome.toFixed(2)}
                 </h3>
               </div>
               <div className="p-3 bg-green-100 rounded-full">
@@ -94,10 +151,10 @@ export default function Transactions() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-500">
-                  Total Expenses
+                  Refunded Orders
                 </p>
                 <h3 className="text-2xl font-bold mt-1">
-                  ${totalExpenses.toFixed(2)}
+                  ₹{totalRefunded.toFixed(2)}
                 </h3>
               </div>
               <div className="p-3 bg-red-100 rounded-full">
@@ -111,9 +168,9 @@ export default function Transactions() {
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-500">Net Amount</p>
+                <p className="text-sm font-medium text-gray-500">Net Revenue</p>
                 <h3 className="text-2xl font-bold mt-1">
-                  ${netAmount.toFixed(2)}
+                  ₹{netAmount.toFixed(2)}
                 </h3>
               </div>
               <div className="p-3 bg-blue-100 rounded-full">
@@ -145,41 +202,22 @@ export default function Transactions() {
                   <p className="text-sm font-medium text-gray-500">Cashier</p>
                   <p>
                     {selectedTransaction.cashier?.fullName ||
-                      selectedTransaction.cashier?.id ||
-                      selectedTransaction.cashierId ||
-                      "N/A"}
+                      (selectedTransaction.cashierId
+                        ? `#${selectedTransaction.cashierId}`
+                        : "N/A")}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">
                     Date & Time
                   </p>
-                  <p>{selectedTransaction.createdAt}</p>
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-gray-500">Type</p>
-                  <p>
-                    <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        selectedTransaction.status === "Sale"
-                          ? "bg-green-100 text-green-800"
-                          : selectedTransaction.type === "Refund"
-                          ? "bg-amber-100 text-amber-800"
-                          : selectedTransaction.type === "Purchase" ||
-                            selectedTransaction.type === "Expense"
-                          ? "bg-red-100 text-red-800"
-                          : "bg-blue-100 text-blue-800"
-                      }`}
-                    >
-                      {selectedTransaction.status}
-                    </span>
-                  </p>
+                  <p>{formatDateTime(selectedTransaction.createdAt)}</p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-500">Status</p>
                   <p>
                     <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                      {selectedTransaction.status}
+                      {selectedTransaction.status || "COMPLETED"}
                     </span>
                   </p>
                 </div>
@@ -190,79 +228,51 @@ export default function Transactions() {
                   <p>{selectedTransaction.paymentType}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-gray-500">Amount</p>
-                  <p
-                    className={`font-bold ${
-                      selectedTransaction.totalAmount > 0
-                        ? "text-green-600"
-                        : "text-red-600"
-                    }`}
-                  >
-                    {selectedTransaction.totalAmount > 0
-                      ? `+$${selectedTransaction.totalAmount.toFixed(2)}`
-                      : `-$${Math.abs(selectedTransaction.totalAmount).toFixed(2)}`}
+                  <p className="text-sm font-medium text-gray-500">Customer</p>
+                  <p>{selectedTransaction.customer?.fullName || "Walk-in Customer"}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-gray-500">Total Amount</p>
+                  <p className="font-bold text-green-600">
+                    ₹{Number(selectedTransaction.totalAmount ?? 0).toFixed(2)}
                   </p>
                 </div>
               </div>
 
-              <div>
-                <p className="text-sm font-medium text-gray-500">Customer Name</p>
-                <p>{selectedTransaction.customer?.fullName}</p>
+              <div className="pt-4 border-t space-y-1 text-sm">
+                <h4 className="font-medium mb-2">Order Breakdown</h4>
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Subtotal:</span>
+                  <span>₹{Number(selectedTransaction.subtotal ?? selectedTransaction.totalAmount ?? 0).toFixed(2)}</span>
+                </div>
+                {Number(selectedTransaction.discountAmount || 0) > 0 && (
+                  <div className="flex justify-between text-emerald-600">
+                    <span>Discount:</span>
+                    <span>-₹{Number(selectedTransaction.discountAmount).toFixed(2)}</span>
+                  </div>
+                )}
+                {selectedTransaction.taxAmount != null && (
+                  <div className="flex justify-between">
+                    <span className="text-gray-600">Tax ({selectedTransaction.taxRate ?? 18}%):</span>
+                    <span>₹{Number(selectedTransaction.taxAmount).toFixed(2)}</span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span className="text-gray-600">Items:</span>
+                  <span>{selectedTransaction.items?.length || 0}</span>
+                </div>
+                {selectedTransaction.note && (
+                  <p className="text-xs text-gray-500 pt-1">Note: {selectedTransaction.note}</p>
+                )}
               </div>
-
-              {/* Additional details based on transaction type */}
-              {(selectedTransaction.status === "COMPLETED" || selectedTransaction.status === null) && (
-                <div className="pt-4 border-t">
-                  <h4 className="font-medium mb-2">Sale Details</h4>
-                  <p className="text-sm text-gray-600">
-                    Invoice:{" "}
-                    {selectedTransaction.reference?.replace("TRX", "INV")}
-                  </p>
-                  <p className="text-sm text-gray-600">Customer: {selectedTransaction.customer?.fullName}</p>
-                  <p className="text-sm text-gray-600">Items: {selectedTransaction.items?.length || 0}</p>
-                </div>
-              )}
-
-              {selectedTransaction.type === "Refund" && (
-                <div className="pt-4 border-t">
-                  <h4 className="font-medium mb-2">Refund Details</h4>
-                  <p className="text-sm text-gray-600">
-                    Original Invoice: INV-001
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    Reason: Customer request
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    Approved by: Jane Smith
-                  </p>
-                </div>
-              )}
-
-              {selectedTransaction.type === "Purchase" && (
-                <div className="pt-4 border-t">
-                  <h4 className="font-medium mb-2">Purchase Details</h4>
-                  <p className="text-sm text-gray-600">
-                    Purchase Order: PO-001
-                  </p>
-                  <p className="text-sm text-gray-600">
-                    Supplier: ABC Supplies Inc.
-                  </p>
-                  <p className="text-sm text-gray-600">Items: 15</p>
-                </div>
-              )}
-
-              {selectedTransaction.type === "Expense" && (
-                <div className="pt-4 border-t">
-                  <h4 className="font-medium mb-2">Expense Details</h4>
-                  <p className="text-sm text-gray-600">Category: Utilities</p>
-                  <p className="text-sm text-gray-600">
-                    Approved by: Store Manager
-                  </p>
-                </div>
-              )}
 
               <div className="flex justify-end gap-2 pt-4 border-t">
-                <Button variant="outline">
+                <Button
+                  variant="outline"
+                  onClick={() =>
+                    handlePrintOrderInvoice(selectedTransaction, { branch, store, toast })
+                  }
+                >
                   <Printer className="h-4 w-4 mr-1" /> Print Receipt
                 </Button>
               </div>

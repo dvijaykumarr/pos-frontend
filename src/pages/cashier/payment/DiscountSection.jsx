@@ -6,14 +6,17 @@ import { Tag } from 'lucide-react';
 import { Button } from '../../../components/ui/button';
 import { Input } from "@/components/ui/input";
 
-const DiscountSection = () => {
+const DiscountSection = ({ discountInputRef }) => {
 
     const dispatch = useDispatch();
   const discount = useSelector(selectDiscount);
   const handleSetDiscount = (e) => {
-    dispatch(
-      setDiscount({ ...discount, value: parseFloat(e.target.value) || 0 })
-    );
+    const raw = parseFloat(e.target.value);
+    let val = Number.isFinite(raw) ? Math.max(0, raw) : 0;
+    if (discount.type === "percentage") {
+      val = Math.min(100, val);
+    }
+    dispatch(setDiscount({ ...discount, value: val }));
   };
 
   return (
@@ -24,8 +27,11 @@ const DiscountSection = () => {
         </h2>
         <div className="space-y-3">
           <Input
+            ref={discountInputRef}
             type="number"
-            placeholder="Discount amount"
+            min="0"
+            max={discount.type === "percentage" ? "100" : undefined}
+            placeholder="Discount amount (F2)"
             value={discount.value || ""}
             onChange={handleSetDiscount}
           />

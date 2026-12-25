@@ -20,8 +20,8 @@ const AddPointsDialog = ({
         
         <div className="space-y-4 py-4">
           <div className="space-y-2">
-            <p><span className="font-medium">Customer:</span> {customer?.name}</p>
-            <p><span className="font-medium">Current Points:</span> {customer?.loyaltyPoints}</p>
+            <p><span className="font-medium">Customer:</span> {customer?.fullName || customer?.name || "Customer"}</p>
+            <p><span className="font-medium">Current Points:</span> {customer?.loyaltyPoints ?? 0}</p>
           </div>
           
           <div className="space-y-2">

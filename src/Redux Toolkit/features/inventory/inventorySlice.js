@@ -5,7 +5,8 @@ import {
   deleteInventory,
   getInventoryById,
   getInventoryByBranch,
-  getInventoryByProduct
+  getInventoryByProduct,
+  importInventoryCsv
 } from './inventoryThunks';
 
 const initialState = {
@@ -58,6 +59,17 @@ const inventorySlice = createSlice({
 
       .addCase(getInventoryByProduct.fulfilled, (state, action) => {
         state.inventory = action.payload;
+      })
+
+      .addCase(importInventoryCsv.pending, (state) => {
+        state.loading = true;
+      })
+      .addCase(importInventoryCsv.fulfilled, (state) => {
+        state.loading = false;
+      })
+      .addCase(importInventoryCsv.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
       })
 
       .addMatcher(

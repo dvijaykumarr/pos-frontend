@@ -5,7 +5,7 @@ import NoteSection from "./NoteSection";
 import CustomerSection from "./CustomerSection";
 import PaymentSection from "./PaymentSection";
 
-const CustomerPaymentSection = ({ setShowCustomerDialog, setShowPaymentDialog }) => {
+const CustomerPaymentSection = ({ setShowCustomerDialog, setShowPaymentDialog, discountInputRef }) => {
 
 
 
@@ -15,7 +15,7 @@ const CustomerPaymentSection = ({ setShowCustomerDialog, setShowPaymentDialog })
       <CustomerSection setShowCustomerDialog={setShowCustomerDialog} />
 
       {/* Discount Section */}
-      <DiscountSection />
+      <DiscountSection discountInputRef={discountInputRef} />
 
       {/* Note Section */}
       <NoteSection />

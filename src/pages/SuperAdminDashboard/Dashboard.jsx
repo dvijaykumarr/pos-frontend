@@ -8,6 +8,8 @@ import {
   getStoreRegistrationStats,
   getStoreStatusDistribution
 } from "../../Redux Toolkit/features/adminDashboard/adminDashboardThunks";
+import { getAllStores } from "../../Redux Toolkit/features/store/storeThunks";
+import { formatDateTime } from "../../utils/formateDate";
 
 const COLORS = ["#10b981", "#f59e0b", "#ef4444"];
 
@@ -43,11 +45,18 @@ export default function Dashboard() {
     error
   } = useSelector((state) => state.adminDashboard);
 
+  const { stores } = useSelector((state) => state.store);
+
   useEffect(() => {
     dispatch(getDashboardSummary());
     dispatch(getStoreRegistrationStats());
     dispatch(getStoreStatusDistribution());
+    dispatch(getAllStores());
   }, [dispatch]);
+
+  const recentStores = [...(stores || [])]
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .slice(0, 5);
 
   // Prepare data for charts
   const barData = storeRegistrationStats?.map((item) => ({
@@ -171,35 +180,49 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Recent Activity - still mock for now */}
+      {/* Recent Store Activity */}
       <Card>
         <CardHeader>
           <CardTitle>Recent Activity</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            <div className="flex items-center gap-4 p-4 border rounded-lg">
-              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-              <div className="flex-1">
-                <p className="text-sm font-medium">New store "Zosh Mart" registered</p>
-                <p className="text-xs text-muted-foreground">2 minutes ago</p>
-              </div>
+          {recentStores.length === 0 ? (
+            <p className="text-sm text-muted-foreground py-4 text-center">
+              No store activity recorded yet.
+            </p>
+          ) : (
+            <div className="space-y-3">
+              {recentStores.map((storeItem) => {
+                const status = storeItem.status?.toUpperCase() || "PENDING";
+                const dotColor =
+                  status === "ACTIVE"
+                    ? "bg-green-500"
+                    : status === "BLOCKED"
+                    ? "bg-red-500"
+                    : "bg-yellow-500";
+                const actionLabel =
+                  status === "ACTIVE"
+                    ? "is active"
+                    : status === "BLOCKED"
+                    ? "is blocked"
+                    : "is pending approval";
+                return (
+                  <div key={storeItem.id} className="flex items-center gap-4 p-4 border rounded-lg">
+                    <div className={`w-2 h-2 ${dotColor} rounded-full`} />
+                    <div className="flex-1">
+                      <p className="text-sm font-medium">
+                        Store "{storeItem.brand}" {actionLabel}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDateTime(storeItem.updatedAt || storeItem.createdAt)}
+                        {storeItem.storeAdmin?.fullName ? ` • Owner: ${storeItem.storeAdmin.fullName}` : ""}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-            <div className="flex items-center gap-4 p-4 border rounded-lg">
-              <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-              <div className="flex-1">
-                <p className="text-sm font-medium">Store "ABC Supermarket" pending approval</p>
-                <p className="text-xs text-muted-foreground">15 minutes ago</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 p-4 border rounded-lg">
-              <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-              <div className="flex-1">
-                <p className="text-sm font-medium">Store "XYZ Store" blocked for policy violation</p>
-                <p className="text-xs text-muted-foreground">1 hour ago</p>
-              </div>
-            </div>
-          </div>
+          )}
         </CardContent>
       </Card>
     </div>
