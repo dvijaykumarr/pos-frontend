@@ -155,7 +155,13 @@ const PricingCalculator = () => {
             Annual billing available with 2 months free.
           </div>
           
-          <Button className="w-full group">
+          <Button
+            type="button"
+            onClick={() =>
+              document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
+            }
+            className="w-full group"
+          >
             Get Custom Quote
             <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Button>

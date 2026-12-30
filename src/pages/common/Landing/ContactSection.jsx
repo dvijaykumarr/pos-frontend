@@ -1,10 +1,34 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Phone, Mail, MapPin, Clock, ArrowRight, CheckCircle } from 'lucide-react';
 
-const ContactSection = () => {
+const initialForm = {
+  name: '',
+  email: '',
+  phone: '',
+  business: '',
+  interest: '',
+  message: '',
+};
+
+const ContactSection = ({ id = 'contact' }) => {
+  const [formData, setFormData] = useState(initialForm);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleChange = (e) => {
+    const { id: field, value } = e.target;
+    setFormData((prev) => ({ ...prev, [field]: value }));
+    if (submitted) setSubmitted(false);
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+    setFormData(initialForm);
+  };
+
   return (
-    <section className="py-16 bg-gradient-to-br from-primary to-primary-dark text-white overflow-hidden relative">
+    <section id={id} className="py-16 bg-gradient-to-br from-primary to-primary-dark text-white overflow-hidden relative">
       {/* Background Pattern */}
       <div className="absolute inset-0 z-0 opacity-10">
         <div className="grid grid-cols-10 h-full">
@@ -28,13 +52,22 @@ const ContactSection = () => {
             </div>
             
             <div className="bg-white rounded-xl p-6 shadow-lg">
-              <form>
+              <form onSubmit={handleSubmit}>
+                {submitted && (
+                  <div className="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800 flex items-center gap-2">
+                    <CheckCircle className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                    <span>Thanks for reaching out! Our team will contact you shortly.</span>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                   <div>
                     <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
                     <input 
                       type="text" 
                       id="name" 
+                      required
+                      value={formData.name}
+                      onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-gray-900" 
                       placeholder="Your name"
                     />
@@ -44,6 +77,9 @@ const ContactSection = () => {
                     <input 
                       type="email" 
                       id="email" 
+                      required
+                      value={formData.email}
+                      onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-gray-900" 
                       placeholder="you@example.com"
                     />
@@ -56,6 +92,8 @@ const ContactSection = () => {
                     <input 
                       type="tel" 
                       id="phone" 
+                      value={formData.phone}
+                      onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-gray-900" 
                       placeholder="+91 98765 43210"
                     />
@@ -65,6 +103,8 @@ const ContactSection = () => {
                     <input 
                       type="text" 
                       id="business" 
+                      value={formData.business}
+                      onChange={handleChange}
                       className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-gray-900" 
                       placeholder="Your business name"
                     />
@@ -75,6 +115,8 @@ const ContactSection = () => {
                   <label htmlFor="interest" className="block text-sm font-medium text-gray-700 mb-1">I'm interested in</label>
                   <select 
                     id="interest" 
+                    value={formData.interest}
+                    onChange={handleChange}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-gray-900"
                   >
                     <option value="">Select an option</option>
@@ -90,12 +132,14 @@ const ContactSection = () => {
                   <textarea 
                     id="message" 
                     rows="4" 
+                    value={formData.message}
+                    onChange={handleChange}
                     className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary text-gray-900" 
                     placeholder="Tell us about your business needs"
                   ></textarea>
                 </div>
                 
-                <Button className="w-full py-3 text-lg group">
+                <Button type="submit" className="w-full py-3 text-lg group">
                   Send Message
                   <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </Button>

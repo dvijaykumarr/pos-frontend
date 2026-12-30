@@ -135,20 +135,20 @@ const Login = () => {
         <ThemeToggle />
       </div>
       
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-sm">
         {/* Logo and Back Button */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-5">
          
-          <div className="flex items-center justify-center space-x-2 mb-4">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <ShoppingCart className="w-6 h-6 text-primary-foreground" />
+          <div className="flex items-center justify-center space-x-2 mb-2.5">
+            <div className="w-9 h-9 bg-primary rounded-lg flex items-center justify-center">
+              <ShoppingCart className="w-5 h-5 text-primary-foreground" />
             </div>
-            <span className="text-2xl font-bold text-foreground">POS Pro</span>
+            <span className="text-xl font-bold text-foreground">POS Pro</span>
           </div>
-          <h1 className="text-2xl font-bold text-foreground">
+          <h1 className="text-xl font-bold text-foreground">
             {showForgotPassword ? 'Reset Password' : 'Welcome Back'}
           </h1>
-          <p className="text-muted-foreground mt-2">
+          <p className="text-sm text-muted-foreground mt-1">
             {showForgotPassword 
               ? 'Enter your email to receive reset instructions'
               : 'Sign in to your account to continue'
@@ -158,16 +158,16 @@ const Login = () => {
 
         {/* Login Form */}
         {!showForgotPassword && !emailSent && (
-          <div className="bg-card rounded-2xl shadow-xl p-8">
-            <form onSubmit={handleLogin} className="space-y-6">
+          <div className="bg-card rounded-xl shadow-lg p-6 border">
+            <form onSubmit={handleLogin} className="space-y-4">
               {/* Email Field */}
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1.5">
                   Email Address
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                    <Mail className="h-5 w-5 text-muted-foreground" />
+                    <Mail className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <Input
                     type="email"
@@ -175,7 +175,7 @@ const Login = () => {
                     name="email"
                     value={formData.email}
                     onChange={handleInputChange}
-                    className="pl-10"
+                    className="pl-9 h-9 text-sm"
                     placeholder="Enter your email"
                     required
                   />
@@ -184,12 +184,12 @@ const Login = () => {
 
               {/* Password Field */}
               <div>
-                <label htmlFor="password" className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="password" className="block text-sm font-medium text-foreground mb-1.5">
                   Password
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                    <Lock className="h-5 w-5 text-muted-foreground" />
+                    <Lock className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <Input
                     type={showPassword ? "text" : "password"}
@@ -197,7 +197,7 @@ const Login = () => {
                     name="password"
                     value={formData.password}
                     onChange={handleInputChange}
-                    className="pl-10 pr-12"
+                    className="pl-9 pr-10 h-9 text-sm"
                     placeholder="Enter your password"
                     required
                   />
@@ -207,9 +207,9 @@ const Login = () => {
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? (
-                      <EyeOff className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+                      <EyeOff className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                     ) : (
-                      <Eye className="h-5 w-5 text-muted-foreground hover:text-foreground" />
+                      <Eye className="h-4 w-4 text-muted-foreground hover:text-foreground" />
                     )}
                   </button>
                 </div>
@@ -226,14 +226,14 @@ const Login = () => {
                     onChange={(e) => setRememberMe(e.target.checked)}
                     className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
                   />
-                  <label htmlFor="remember-me" className="ml-2 block text-sm text-foreground">
+                  <label htmlFor="remember-me" className="ml-2 block text-xs text-foreground">
                     Remember me
                   </label>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowForgotPassword(true)}
-                  className="text-sm text-primary hover:text-primary/80 transition-colors"
+                  className="text-xs text-primary hover:text-primary/80 transition-colors"
                 >
                   Forgot password?
                 </button>
@@ -242,12 +242,12 @@ const Login = () => {
               {/* Login Button */}
               <Button
                 type="submit"
-                className="w-full py-3 text-lg font-medium"
+                className="w-full py-2 text-sm font-medium"
                 disabled={isLoading}
               >
                 {isLoading ? (
                   <div className="flex items-center">
-                    <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white mr-2"></div>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
                     Signing in...
                   </div>
                 ) : (
@@ -256,24 +256,18 @@ const Login = () => {
               </Button>
             </form>
 
-            {/* Divider */}
-            <div className="mt-6">
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-border" />
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-card text-muted-foreground">Or continue with</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Demo Account Info */}
-            <div className="mt-6 p-4 bg-muted rounded-lg">
-              <p className="text-sm text-muted-foreground text-center">
-                <strong>Demo Account:</strong><br />
-                Email: demo@pospro.com<br />
-                Password: demo123
+            {/* Demo Credentials Link */}
+            <div className="mt-4 p-3 bg-muted rounded-lg text-center">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                For demo credentials, please visit{' '}
+                <a
+                  href="https://github.com/dvijaykumarr/multi-tenant-pos-system/blob/main/README.md"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary font-medium underline break-all hover:text-primary/80"
+                >
+                  https://github.com/dvijaykumarr/multi-tenant-pos-system/blob/main/README.md
+                </a>
               </p>
             </div>
           </div>
@@ -281,22 +275,22 @@ const Login = () => {
 
         {/* Forgot Password Form */}
         {showForgotPassword && !emailSent && (
-          <div className="bg-card rounded-2xl shadow-xl p-8">
-            <form onSubmit={handleForgotPassword} className="space-y-6">
+          <div className="bg-card rounded-xl shadow-lg p-6 border">
+            <form onSubmit={handleForgotPassword} className="space-y-4">
               <div>
-                <label htmlFor="forgot-email" className="block text-sm font-medium text-foreground mb-2">
+                <label htmlFor="forgot-email" className="block text-sm font-medium text-foreground mb-1.5">
                   Email Address
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none z-10">
-                    <Mail className="h-5 w-5 text-muted-foreground" />
+                    <Mail className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <Input
                     type="email"
                     id="forgot-email"
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
-                    className="pl-10"
+                    className="pl-9 h-9 text-sm"
                     placeholder="Enter your email"
                     required
                   />
@@ -333,7 +327,7 @@ const Login = () => {
 
         {/* Email Sent Success */}
         {emailSent && (
-          <div className="bg-card rounded-2xl shadow-xl p-8 text-center">
+          <div className="bg-card rounded-xl shadow-lg p-6 border text-center">
             <div className="w-16 h-16 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-8 h-8 text-green-600" />
             </div>

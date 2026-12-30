@@ -1,19 +1,21 @@
-import React, { useState } from "react";
+import React from "react";
 import { Button } from "../../../components/ui/button";
-import { Play, ArrowRight, X, CheckCircle, ShoppingCart, BarChart3, Shield } from "lucide-react";
+import { Play, ArrowRight, CheckCircle, ShoppingCart, BarChart3, Shield, LogIn } from "lucide-react";
 import { useNavigate } from "react-router";
 import { TypewriterText } from "./components";
 
 const HeroSection = () => {
   const navigate = useNavigate();
-  const [showVideo, setShowVideo] = useState(false);
 
   const handleGetStartedClick = () => {
     navigate('/auth/onboarding');
   }
   
   const handleWatchDemo = () => {
-    setShowVideo(true);
+    document.getElementById("hero-demo-video")?.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
   }
   return (
     <section className="pt-24 pb-16 bg-gradient-to-br from-primary/5 to-primary/10 relative overflow-hidden">
@@ -95,6 +97,15 @@ const HeroSection = () => {
               variant="outline" 
               size="lg" 
               className="text-lg px-8 py-3 hover:bg-primary/5 transition-all duration-300"
+              onClick={() => navigate('/auth/login')}
+            >
+              <LogIn className="w-5 h-5 mr-2" />
+              Login
+            </Button>
+            <Button 
+              variant="outline" 
+              size="lg" 
+              className="text-lg px-8 py-3 hover:bg-primary/5 transition-all duration-300"
               onClick={handleWatchDemo}
             >
               Watch Demo Video
@@ -103,43 +114,25 @@ const HeroSection = () => {
           </div>
         </div>
 
-        {/* Hero Image/Video */}
+        {/* Hero Video */}
         <div 
+          id="hero-demo-video"
           className="mt-16 relative animate-fade-in-up"
           style={{ animationDelay: '2.6s' }}
         >
           <div className="bg-card rounded-2xl shadow-2xl max-w-4xl mx-auto overflow-hidden border">
-            {showVideo ? (
-              <div className="relative">
-                <button 
-                  onClick={() => setShowVideo(false)}
-                  className="absolute top-4 right-4 z-10 bg-black/50 text-white rounded-full p-2 hover:bg-black/70 transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-                <div className="bg-black rounded-lg">
-                  <video
-                    autoPlay
-                    controls
-                    className="w-full h-full max-h-[500px] object-cover"
-                    src="https://videos.pexels.com/video-files/3970167/3970167-uhd_2560_1440_30fps.mp4"
-                  ></video>
-                </div>
-              </div>
-            ) : (
-              <div className="relative group cursor-pointer" onClick={handleWatchDemo}>
-                <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg">
-                  <div className="bg-card/90 rounded-full p-4 shadow-lg transform transition-transform group-hover:scale-110 border">
-                    <Play className="w-8 h-8 text-primary" fill="currentColor" />
-                  </div>
-                </div>
-                <img 
-                  src="/pos-mockup.svg" 
-                  alt="POS System Interface" 
-                  className="w-full h-auto rounded-lg shadow-inner"
-                />
-              </div>
-            )}
+            <div className="bg-black rounded-lg">
+              <video
+                autoPlay
+                loop
+                muted
+                playsInline
+                disablePictureInPicture
+                poster="/pos-mockup.svg"
+                className="w-full h-full max-h-[500px] object-cover pointer-events-none select-none"
+                src="https://videos.pexels.com/video-files/3970167/3970167-uhd_2560_1440_30fps.mp4"
+              ></video>
+            </div>
           </div>
           
           {/* Stats Overlay */}

@@ -1,5 +1,4 @@
 import { CheckCircle } from 'lucide-react'
-import { BarChart3 } from 'lucide-react'
 import React from 'react'
 
 const WhyChooseUsSection = () => {
@@ -30,12 +29,13 @@ const WhyChooseUsSection = () => {
                 ))}
               </div>
             </div>
-            <div className="bg-muted rounded-2xl p-8">
-              <div className="bg-card rounded-lg h-80 flex items-center justify-center border">
-                <div className="text-center">
-                  <BarChart3 className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                  <p className="text-muted-foreground">Benefits Illustration</p>
-                </div>
+            <div className="bg-muted rounded-2xl p-6">
+              <div className="bg-card rounded-xl p-4 flex items-center justify-center border shadow-sm">
+                <img
+                  src="/benefits-illustration.svg"
+                  alt="POS System Benefits Illustration"
+                  className="w-full h-80 object-contain"
+                />
               </div>
             </div>
           </div>

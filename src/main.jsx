@@ -14,8 +14,8 @@ createRoot(document.getElementById("root")).render(
       <Provider store={globleState}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
           disableTransitionOnChange
         >
           <App />

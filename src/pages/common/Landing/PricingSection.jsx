@@ -1,5 +1,6 @@
 import React from "react";
-import PricingCalculator from "./PricingCalculator";
+import { useSelector } from "react-redux";
+import { useNavigate } from "react-router";
 import { CheckCircle } from "lucide-react";
 import { Button } from "../../../components/ui/button";
 
@@ -49,6 +50,21 @@ const pricingPlans = [
 ];
 
 const PricingSection = () => {
+  const navigate = useNavigate();
+  const { userProfile } = useSelector((state) => state.user);
+
+  const handlePlanClick = (plan) => {
+    if (plan.name === "Enterprise") {
+      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    if (userProfile?.role === "ROLE_STORE_ADMIN") {
+      navigate("/store/upgrade", { state: { selectedPlan: plan.name } });
+      return;
+    }
+    navigate("/auth/onboarding", { state: { selectedPlan: plan.name } });
+  };
+
   return (
     <section id="pricing" className="py-16 bg-muted/50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -100,9 +116,9 @@ const PricingSection = () => {
                     ))}
                   </ul>
                   <Button
-                    className={`w-full ${
-                      plan.popular ? "" : "variant-outline"
-                    }`}
+                    type="button"
+                    onClick={() => handlePlanClick(plan)}
+                    className="w-full"
                   >
                     {plan.name === "Enterprise"
                       ? "Contact Sales"
