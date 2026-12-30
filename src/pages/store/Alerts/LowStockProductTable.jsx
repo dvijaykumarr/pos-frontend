@@ -1,7 +1,7 @@
 import React from 'react';
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Edit, Trash2, Tag, DollarSign, Package, Eye } from "lucide-react";
+import { Tag } from "lucide-react";
 
 import { useSelector } from 'react-redux';
 
@@ -55,37 +55,42 @@ const LowStockProductTable = () => {
         </TableRow>
       </TableHeader>
       <TableBody>
-        {storeAlerts?.lowStockAlerts?.map((product) => (
-          <TableRow key={product.id}>
-            <TableCell>
-              {product.image && (
-                <img src={product.image} alt={product.name} className="w-12 h-12 object-cover rounded-md" />
-              )}
+        {!storeAlerts?.lowStockAlerts?.length ? (
+          <TableRow>
+            <TableCell colSpan={4} className="text-center py-8 text-muted-foreground">
+              No low stock alerts right now.
             </TableCell>
-            <TableCell>
-              <div className="space-y-1 ">
-                <div className="font-medium ">{product.name?.slice(0, 32)}</div>
-                <div className="text-sm text-gray-500 truncate max-w-xs">{product.description?.slice(0, 30)}</div>
-              </div>
-            </TableCell>
-            <TableCell>
-              <div className="flex items-center gap-1">
-                <Tag className="h-4 w-4 text-gray-400" />
-                {typeof product.category === "object"
-                  ? product.category?.name || "Uncategorized"
-                  : product.category || "Uncategorized"}
-              </div>
-            </TableCell>
-            <TableCell>
-              <div className="flex items-center gap-1">
-                <DollarSign className="h-4 w-4 text-gray-400" />
-                {product.price?.toFixed ? product.price.toFixed(2) : product.sellingPrice}
-              </div>
-            </TableCell>
-          
-            
           </TableRow>
-        ))}
+        ) : (
+          storeAlerts.lowStockAlerts.map((product) => (
+            <TableRow key={product.id}>
+              <TableCell>
+                {product.image && (
+                  <img src={product.image} alt={product.name} className="w-12 h-12 object-cover rounded-md" />
+                )}
+              </TableCell>
+              <TableCell>
+                <div className="space-y-1 ">
+                  <div className="font-medium ">{product.name?.slice(0, 32)}</div>
+                  <div className="text-sm text-gray-500 truncate max-w-xs">{product.description?.slice(0, 30)}</div>
+                </div>
+              </TableCell>
+              <TableCell>
+                <div className="flex items-center gap-1">
+                  <Tag className="h-4 w-4 text-gray-400" />
+                  {typeof product.category === "object"
+                    ? product.category?.name || "Uncategorized"
+                    : product.category || "Uncategorized"}
+                </div>
+              </TableCell>
+              <TableCell>
+                <span>
+                  ₹{Number(product.sellingPrice ?? product.price ?? 0).toFixed(2)}
+                </span>
+              </TableCell>
+            </TableRow>
+          ))
+        )}
       </TableBody>
     </Table>
   );
