@@ -93,6 +93,13 @@ const orderSlice = createSlice({
       })
 
       .addMatcher(
+        (action) => action.type.startsWith('order/') && (action.type.endsWith('/pending') || action.type.endsWith('/fulfilled')),
+        (state) => {
+          state.error = null;
+        }
+      )
+
+      .addMatcher(
         (action) => action.type.startsWith('order/') && action.type.endsWith('/rejected'),
         (state, action) => {
           state.error = action.payload;
